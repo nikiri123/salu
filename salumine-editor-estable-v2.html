@@ -1,0 +1,3719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salumine</title>
+  <link rel="icon" href="./favicon.ico?v=3">
+  <link rel="shortcut icon" href="./favicon.ico?v=3">
+  <style id="dynamic-theme-style">
+    :root {
+      --bg-color: #2f1e0e;
+      --text-color: #ffffff;
+      --accent-color: #feecd2;
+      --border-color: #ffffff;
+      --font-main: 'Times New Roman', Times, serif;
+    }
+  </style>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Barra superior de navegación (estilo Salumine) */
+    .sidebar {
+      width: 100%;
+      position: sticky;
+      top: 0;
+      height: auto;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+      background: var(--bg-color);
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+    }
+
+    /* Imagen destacada (oculta si no hay) */
+    .featured-box {
+      display: none;
+    }
+
+    .featured-box img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      border: 1px dashed var(--border-color);
+      background: transparent;
+    }
+
+    .category-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+      flex: 1;
+    }
+
+@keyframes flujoArcoiris {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .site-title {
+      font-size: 14px;
+      font-weight: normal;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 0;
+      padding: 2px 6px;
+      font-size: 15px;
+    }
+
+    .category-item {
+      cursor: pointer;
+      padding: 2px 4px;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .site-title:hover,
+    .category-item:hover {
+      color: var(--accent-color);
+    }
+
+   
+
+    .cat-nav-group {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+    }
+    .subcat-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 170px;
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 6px;
+      z-index: 40;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .cat-nav-group:hover .subcat-dropdown,
+    .cat-nav-group.has-active-child .subcat-dropdown,
+    .editor-active .cat-nav-group .subcat-dropdown {
+      display: flex;
+    }
+    .editor-active .cat-nav-group .subcat-dropdown {
+      position: static;
+      box-shadow: none;
+      margin-top: 4px;
+      margin-left: 10px;
+      padding: 4px;
+    }
+    .subcat-item {
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 12px;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .subcat-item:hover {
+      color: var(--accent-color);
+    }
+    .subcat-item.active {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      font-weight: bold;
+    }
+
+    .site-title.active,
+    .category-item.active {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      font-weight: bold;
+    }
+
+    .cat-edit-actions {
+      display: none;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .editor-active .cat-edit-actions {
+      display: inline-flex;
+    }
+
+    .add-cat-box {
+      display: none;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .editor-active .add-cat-box {
+      display: flex;
+    }
+
+    .add-cat-box input {
+      flex: 1;
+      border: 1px dashed var(--border-color);
+      padding: 3px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    /* Dos tercios restantes (2/3) */
+    .main {
+      width: 100%;
+      padding: 20px;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-color);
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 15;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-color);
+      font-family: inherit;
+    }
+
+    .btn:hover,
+    .btn.active-btn {
+      color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    /* Barra de herramientas de edición general */
+    .editor-bar {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-color);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 15;
+    }
+
+    .editor-active .editor-bar {
+      display: flex;
+    }
+
+    .quick-add-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-color);
+      position: relative;
+      z-index: 15;
+    }
+
+    .quick-add-box.open {
+      display: block;
+    }
+
+    .quick-add-box textarea,
+    .quick-add-box input[type="text"] {
+      width: 100%;
+      border: 1px dashed var(--border-color);
+      padding: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      margin: 6px 0;
+      resize: vertical;
+    }
+
+    /* Simulador de vista celular en el editor */
+    .mobile-preview-wrapper {
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-preview-mode .mobile-preview-wrapper {
+      max-width: 390px;
+      margin: 0 auto;
+      border: 2px dashed var(--accent-color);
+      padding: 14px;
+      background: var(--bg-color);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .mobile-preview-banner {
+      display: none;
+      font-size: 11px;
+      color: var(--accent-color);
+      border-bottom: 1px dashed var(--accent-color);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mobile-preview-mode .mobile-preview-banner {
+      display: flex;
+    }
+
+    /* Contenedor de Bloques */
+    .blocks-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+      position: relative;
+      min-height: 75vh;
+    }
+
+    .mobile-preview-mode .blocks-container {
+      gap: 10px;
+    }
+
+    .block-item {
+      position: relative;
+      max-width: 100%;
+    }
+
+    .block-item.hidden-on-mobile {
+      opacity: 0.42;
+    }
+
+    .align-left {
+      flex-basis: 100%;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .align-center {
+      flex-basis: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .align-right {
+      flex-basis: 100%;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .block-inner {
+      width: 100%;
+      position: relative;
+    }
+
+    /* Modo Sticker Libre */
+    .block-item.align-sticker {
+      position: absolute;
+      z-index: 10;
+      margin: 0;
+    }
+
+    .block-item.align-sticker .image-block-figure img {
+      cursor: grab;
+    }
+
+    .block-item.align-sticker .image-block-figure img:active {
+      cursor: grabbing;
+    }
+
+    .editor-active .block-item.align-sticker .block-inner {
+      border: 1px dashed var(--accent-color);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px;
+    }
+
+    .editor-active .block-item:not(.align-sticker) .block-inner {
+      border: 1px dashed #999999;
+      padding: 8px;
+    }
+
+    .editor-active .block-item.dragging {
+      opacity: 0.4;
+    }
+
+    /* Tirador libre de esquina */
+    .free-resize-handle {
+      display: none;
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      background: var(--bg-color);
+      border: 1px dashed var(--accent-color);
+      color: var(--accent-color);
+      font-size: 9px;
+      line-height: 12px;
+      text-align: center;
+      cursor: nwse-resize;
+      user-select: none;
+      z-index: 12;
+    }
+
+    .editor-active .free-resize-handle {
+      display: block;
+    }
+
+    /* Controles de cada bloque */
+    .block-controls {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #cccccc;
+      font-size: 11px;
+    }
+
+    .editor-active .block-controls {
+      display: flex;
+    }
+
+    .ctrl-group {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 2px 5px;
+      font-size: 10px;
+      cursor: pointer;
+      color: var(--text-color);
+      font-family: inherit;
+    }
+
+    .mini-btn:hover,
+    .mini-btn.selected {
+      color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 2px 5px;
+      border: 1px dashed var(--border-color);
+      user-select: none;
+    }
+
+    .width-slider {
+      width: 60px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .width-label {
+      font-size: 10px;
+      min-width: 28px;
+    }
+
+    /* Bloque de Texto */
+    .text-block-content {
+      padding: 12px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .editor-active .text-block-content {
+      min-height: 60px;
+      outline: none;
+    }
+
+    .text-block-content h1 {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .text-block-content h2 {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .text-block-content h3 {
+      font-size: 12px;
+      font-weight: normal;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .text-block-content p {
+      margin-bottom: 8px;
+    }
+
+    .text-block-content ul,
+    .text-block-content ol {
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+
+    .text-block-content blockquote {
+      border-left: 1px dashed var(--border-color);
+      padding-left: 10px;
+      margin: 8px 0;
+      font-style: italic;
+    }
+
+    .text-block-content a {
+      color: var(--accent-color);
+      text-decoration: underline;
+    }
+
+    /* Barra de formato enriquecido dentro de cada bloque de texto */
+    .rich-toolbar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 6px;
+      padding: 4px;
+      border: 1px dashed var(--border-color);
+      background: rgba(255,255,255,0.08);
+      align-items: center;
+    }
+
+    .editor-active .rich-toolbar {
+      display: flex;
+    }
+
+    .rich-select {
+      border: 1px dashed var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-size: 10px;
+      padding: 1px 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .color-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px dashed var(--border-color);
+      padding: 0 4px;
+      font-size: 10px;
+      gap: 3px;
+      background: var(--bg-color);
+    }
+
+    .color-wrap input[type="color"] {
+      width: 15px;
+      height: 15px;
+      border: none;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* Bloque de Imagen Individual */
+    .image-block-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Bloque Separador / Espacio */
+    .spacer-block-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spacer-line {
+      width: 100%;
+      height: 0;
+    }
+
+    /* Bloque de Video YouTube */
+    .video-block-wrapper {
+      width: 100%;
+      position: relative;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .video-block-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+    }
+
+    .image-caption {
+      font-size: 11px;
+      margin-top: 5px;
+      color: var(--text-color);
+      opacity: 0.85;
+      line-height: 1.35;
+    }
+
+    .caption-input {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      border: 1px dashed var(--border-color);
+      padding: 4px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .editor-active .caption-input {
+      display: block;
+    }
+
+    .editor-active .image-caption {
+      display: none;
+    }
+
+    /* Bloque Grilla Múltiple (Masonry respetando perspectivas originales) */
+    .grid-block-masonry {
+      column-gap: 12px;
+      width: 100%;
+    }
+
+    .grid-sub-item {
+      break-inside: avoid;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .grid-sub-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      user-select: none;
+    }
+
+    .grid-sub-controls {
+      display: none;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 2px;
+      border: 1px dashed var(--border-color);
+    }
+
+    .editor-active .grid-sub-controls {
+      display: flex;
+    }
+
+    .grid-add-more-bar {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cccccc;
+      gap: 4px;
+    }
+
+    .editor-active .grid-add-more-bar {
+      display: flex;
+    }
+
+    .grid-add-more-bar input {
+      flex: 1;
+      border: 1px dashed var(--border-color);
+      padding: 3px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+
+    /* Bloque de Columnas, Botones y Listas de Botones */
+    .columns-block-grid {
+      display: grid;
+      width: 100%;
+    }
+    .column-cell {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .col-sub-block {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .editor-active .col-sub-block {
+      border: 1px dashed rgba(255,255,255,0.35);
+      padding: 6px;
+    }
+    .col-sub-controls {
+      display: none;
+      flex-wrap: wrap;
+      gap: 3px;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+    .editor-active .col-sub-controls {
+      display: flex;
+    }
+    .col-add-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255,255,255,0.35);
+    }
+    .editor-active .col-add-bar {
+      display: flex;
+    }
+    .custom-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .custom-action-btn:hover {
+      background: var(--text-color) !important;
+      color: var(--bg-color) !important;
+    }
+    .btn-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-list-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .btn-list-item-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn-list-item-btn:hover {
+      background: var(--text-color) !important;
+      color: var(--bg-color) !important;
+    }
+    .btn-list-subtext {
+      font-size: 11px;
+      opacity: 0.9;
+      padding-left: 8px;
+      line-height: 1.35;
+    }
+    @media (max-width: 900px) {
+      .columns-block-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* Lightbox con flechas de galería */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.96);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      user-select: none;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 82vw;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      border: 1px dashed var(--border-color);
+    }
+
+    .lightbox-caption {
+      margin-top: 10px;
+      font-size: 12px;
+      max-width: 80vw;
+      text-align: center;
+    }
+
+    .lightbox-counter {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 4px 8px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-color);
+      z-index: 102;
+      display: none;
+    }
+
+    .lightbox-prev {
+      left: 16px;
+    }
+
+    .lightbox-next {
+      right: 16px;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-nav:hover {
+      color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px dashed var(--border-color);
+      }
+      .main {
+        width: 100%;
+      }
+      .block-item.mobile-hidden-real {
+        display: none !important;
+      }
+      .block-item:not(.align-sticker) {
+        width: var(--mob-w, 100%) !important;
+      }
+      .block-inner {
+        width: 100% !important;
+      }
+      .grid-block-masonry {
+        column-count: var(--mob-cols, 2) !important;
+      }
+      .lightbox img {
+        max-width: 92vw;
+        max-height: 75vh;
+      }
+      .lightbox-nav {
+        top: auto;
+        bottom: 20px;
+        transform: none;
+        padding: 6px 14px;
+      }
+      .lightbox-prev {
+        left: 25%;
+      }
+      .lightbox-next {
+        right: 25%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout" id="appRoot">
+    <!-- 1/3 Izquierda -->
+    <aside class="sidebar">
+      <div class="site-title active" id="homeBtn">Salumine</div>
+
+      <div class="featured-box">
+        <img id="featuredImg" src="https://lh3.googleusercontent.com/d/19tRUdMH4rIgoPSqcTEWF5arrWYZpVMWs" alt="Vista previa">
+      </div>
+
+      <ul class="category-list" id="categoryList"></ul>
+
+      <!-- Agregar nueva categoría en modo edición -->
+      <div class="add-cat-box">
+        <input type="text" id="newCatInput" placeholder="Nueva categoría...">
+        <button class="mini-btn" id="addCatBtn">+ agregar</button>
+      </div>
+    </aside>
+
+    <!-- 2/3 Derecha -->
+    <main class="main">
+      <div class="toolbar" style="justify-content: flex-end;">
+        <span id="currentViewLabel" style="display:none;"></span>
+        <div class="toolbar-actions">
+          <button class="btn active-btn" id="desktopDeviceBtn" title="Ver y editar en modo computadora">🖥️ compu</button>
+          <button class="btn" id="mobileDeviceBtn" title="Previsualizar y editar diseño para celular">📱 celu</button>
+          <button class="btn" id="toggleEditorBtn">+ editar bloques</button>
+          <button class="btn" id="exportEditHtmlBtn">exportar editor</button>
+          <button class="btn" id="exportPublicHtmlBtn">exportar web pública</button>
+        </div>
+      </div>
+
+      <!-- Barra para agregar nuevos bloques y estilos globales -->
+      <div class="editor-bar" id="editorBar">
+        <div class="ctrl-group">
+          <button class="btn" id="addTextBlockBtn">+ texto</button>
+          <button class="btn" id="togglePhotoAddBtn">+ fotos (Drive)</button>
+          <button class="btn" id="toggleVideoAddBtn">+ video (YouTube)</button>
+          <button class="btn" id="addColumnsBlockBtn">+ columnas</button>
+          <button class="btn" id="addSpacerBlockBtn">+ separador</button>
+          <button class="btn" id="toggleThemeBoxBtn">🎨 estilos web</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="btn" id="saveAllBtn">guardar cambios</button>
+          <button class="btn" id="resetDataBtn">restaurar inicial</button>
+        </div>
+      </div>
+
+      <!-- Caja desplegable de Estilos Globales de la Web -->
+      <div class="quick-add-box" id="themeBox">
+        <div class="ctrl-group" style="gap: 8px;">
+          <span style="font-size: 11px; font-weight: bold;">Estilos generales del sitio:</span>
+          <label class="color-wrap">Fondo <input type="color" id="themeBgInput" value="#2f1e0e"></label>
+          <label class="color-wrap">Texto <input type="color" id="themeTextInput" value="#ffffff"></label>
+          <label class="color-wrap">Acento <input type="color" id="themeAccentInput" value="#feecd2"></label>
+          <label class="color-wrap">Bordes <input type="color" id="themeBorderInput" value="#ffffff"></label>
+          <select id="themeFontSelect" class="rich-select">
+            <option value="Arial, Helvetica, sans-serif">Arial / Helvética</option>
+            <option value="'Courier New', Courier, monospace">Courier (Máquina)</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+          </select>
+          <button class="mini-btn" id="resetThemeBtn">colores originales</button>
+        </div>
+      </div>
+
+      <!-- Caja desplegable para pegar links de Drive -->
+      <div class="quick-add-box" id="quickAddBox">
+        <label style="font-size: 11px;">Pegá uno o varios links de Google Drive:</label>
+        <textarea id="driveLinksInput" rows="3" placeholder="https://drive.google.com/file/d/..."></textarea>
+        <div class="ctrl-group">
+          <span style="font-size: 11px;">Modo al pegar:</span>
+          <select id="insertModeSelect" class="rich-select">
+            <option value="auto" selected>Automático (si son varias, crea grilla)</option>
+            <option value="grid">Siempre bloque grilla</option>
+            <option value="single">Bloques sueltos (1 por foto)</option>
+          </select>
+          <span style="font-size: 11px; margin-left: 6px;">Cols compu / celu:</span>
+          <select id="defaultGridCols" class="rich-select">
+            <option value="2">2 cols</option>
+            <option value="3" selected>3 cols</option>
+            <option value="4">4 cols</option>
+            <option value="5">5 cols</option>
+          </select>
+          <select id="defaultMobileGridCols" class="rich-select">
+            <option value="1">1 col celu</option>
+            <option value="2" selected>2 cols celu</option>
+            <option value="3">3 cols celu</option>
+          </select>
+          <span style="font-size: 11px; margin-left: 6px;">Ancho (si es suelta):</span>
+          <select id="defaultPhotoWidth" class="rich-select">
+            <option value="25">Chica (25%)</option>
+            <option value="32">Tercio (32%)</option>
+            <option value="48" selected>Mediana (48%)</option>
+            <option value="66">Grande (66%)</option>
+            <option value="100">Completa (100%)</option>
+          </select>
+          <span style="font-size: 11px; margin-left: 6px;">Borde:</span>
+          <select id="defaultPhotoBorder" class="rich-select">
+            <option value="dashed" selected>Punteado (dashed)</option>
+            <option value="none">Sin borde</option>
+            <option value="solid">Continuo (solid)</option>
+            <option value="dotted">Puntos (dotted)</option>
+            <option value="double">Doble (double)</option>
+          </select>
+          <button class="btn" id="insertPhotosBtn">agregar fotos</button>
+        </div>
+      </div>
+
+      <!-- Caja desplegable para pegar link de YouTube -->
+      <div class="quick-add-box" id="quickVideoBox">
+        <label style="font-size: 11px;">Pegá el link del video de YouTube (watch, youtu.be o shorts):</label>
+        <input type="text" id="youtubeLinkInput" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/...">
+        <div class="ctrl-group">
+          <span style="font-size: 11px;">Formato:</span>
+          <select id="defaultVideoRatio" class="rich-select">
+            <option value="16 / 9" selected>Panorámico (16:9)</option>
+            <option value="4 / 3">Clásico (4:3)</option>
+            <option value="9 / 16">Vertical / Short (9:16)</option>
+            <option value="1 / 1">Cuadrado (1:1)</option>
+          </select>
+          <span style="font-size: 11px; margin-left: 6px;">Ancho:</span>
+          <select id="defaultVideoWidth" class="rich-select">
+            <option value="32">Tercio (32%)</option>
+            <option value="48">Mediano (48%)</option>
+            <option value="66" selected>Grande (66%)</option>
+            <option value="100">Completo (100%)</option>
+          </select>
+          <span style="font-size: 11px; margin-left: 6px;">Borde:</span>
+          <select id="defaultVideoBorder" class="rich-select">
+            <option value="dashed" selected>Punteado (dashed)</option>
+            <option value="none">Sin borde</option>
+            <option value="solid">Continuo (solid)</option>
+            <option value="dotted">Puntos (dotted)</option>
+            <option value="double">Doble (double)</option>
+          </select>
+          <button class="btn" id="insertVideoBtn">agregar video</button>
+        </div>
+      </div>
+
+      <!-- Marco simulador de celular + Contenedor dinámico de bloques -->
+      <div class="mobile-preview-wrapper" id="mobilePreviewWrapper">
+        <div class="mobile-preview-banner">
+          <span>📱 Vista Celular (390px) — Los tamaños y columnas que edites acá se guardan solo para celular</span>
+          <button class="mini-btn" id="exitMobileBtn">volver a compu</button>
+        </div>
+        <div class="blocks-container" id="blocksContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Visor pantalla completa con navegación por flechas y swipe táctil -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-counter" id="lightboxCounter"></span>
+    <button class="lightbox-close" id="lightboxClose">cerrar [esc]</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" title="Anterior [←]">←</button>
+    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" title="Siguiente [→]">→</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  
+  <script id="portfolio-data-script">
+    const INITIAL_DATA = {
+      "siteTitle": "Salumine",
+      "theme": {
+            "bg": "#2f1e0e",
+            "text": "#ffffff",
+            "accent": "#feecd2",
+            "border": "#ffffff",
+            "font": "'Times New Roman', Times, serif",
+            "blockGap": 0,
+            "hideSidebar": false,
+            "navPosition": "top",
+            "navSize": 28,
+            "catFontSize": 13,
+            "catListStyle": "pills",
+            "catActiveStyle": "underline",
+            "showFeatured": false,
+            "featuredPlace": "below-title",
+            "featuredAlign": "left",
+            "featuredSize": 100,
+            "featuredRatio": "auto",
+            "featuredBorder": "none",
+            "rainbowColors": [
+                  "#ff0000",
+                  "#ff7f00",
+                  "#ffff00",
+                  "#00ff00",
+                  "#00ffff",
+                  "#0000ff",
+                  "#ff00ff"
+            ],
+            "rainbowText": "#111111",
+            "cursorMode": "default",
+            "cursorUrl": "",
+            "faviconMode": "custom",
+            "faviconUrl": "",
+            "mobNavPos": "top",
+            "mobCatLayout": "wrap",
+            "mobCatSize": 11,
+            "mobShowFeatured": false,
+            "mobStickersFree": false,
+            "mobBlockGap": 0,
+            "mobPadding": 12,
+            "bgMode": "color",
+            "bgImageUrl": "",
+            "bgTileSize": 0,
+            "sidebarTransparent": false,
+            "uiBorderStyle": "none",
+            "showSectionTitle": false
+      },
+      "globalFeaturedImages": [],
+      "sidebarWidgets": [],
+      "home": {
+            "name": "inicio",
+            "featuredImg": "",
+            "featuredImages": [
+                  "https://lh3.googleusercontent.com/d/163POpGJAPbVi_wSj73_9qxyAbaBUWHkY"
+            ],
+            "blocks": [
+                  {
+                        "id": "b-nsr4oqv",
+                        "type": "image",
+                        "width": 23,
+                        "mobileWidth": 100,
+                        "align": "center",
+                        "borderStyle": "none",
+                        "borderWidth": 1,
+                        "borderColor": "#ffffff",
+                        "x": 0,
+                        "y": 0,
+                        "src": "https://lh3.googleusercontent.com/d/1dWooI_ccmm6xoImqyE9g-T9g5P8JnCxH",
+                        "caption": ""
+                  },
+                  {
+                        "id": "b-ld9vy2f",
+                        "type": "text",
+                        "width": 100,
+                        "mobileWidth": 100,
+                        "align": "center",
+                        "borderStyle": "none",
+                        "borderWidth": 1,
+                        "borderColor": "#ffffff",
+                        "html": "Soy un artista multifacético, mi creatividad dialoga con lo que me motiva e impulsa en el preciso momento en el que me encuentro. Mis manos, mi cuerpo y los elementos físicos que me rodean son capaces de sostener un imaginario que pende de los sueños,<div>&nbsp;la fantasía y la pasión.&nbsp;<div><br><div>Me gusta experimentar con las posibilidades de mi cuerpo y permito su mutabilidad con el crecimiento y la correr del tiempo; clave para estos tiempos de cristal y virtud que evita que el arte se muera en mi.&nbsp;Desde siempre bailo, improviso y practico el movimiento; en 2015 comenzó a estudiar diferentes técnicas de Danza Moderna, Danzas Afrodescendientes y Danzas Orientales.&nbsp;</div><div><br></div></div></div>"
+                  },
+                  {
+                        "id": "b-wuzkw6i",
+                        "type": "columns",
+                        "width": 100,
+                        "mobileWidth": 100,
+                        "align": "flow",
+                        "template": "1fr 1fr 1fr",
+                        "gap": 0,
+                        "columns": [
+                              {
+                                    "bgColor": "",
+                                    "useBg": false,
+                                    "borderStyle": "none",
+                                    "borderColor": "#111111",
+                                    "blocks": [
+                                          {
+                                                "id": "b-mk9250z",
+                                                "type": "image",
+                                                "src": "https://lh3.googleusercontent.com/d/163POpGJAPbVi_wSj73_9qxyAbaBUWHkY",
+                                                "caption": "",
+                                                "borderStyle": "dashed",
+                                                "borderWidth": 1,
+                                                "borderColor": "#ffffff"
+                                          },
+                                          {
+                                                "id": "b-i0tqo85",
+                                                "type": "button",
+                                                "btnKind": "text",
+                                                "label": "ver más",
+                                                "actionType": "url",
+                                                "target": "https://",
+                                                "hoverEffect": "invert",
+                                                "useCustomBg": true,
+                                                "bgColor": "#d9d9d9",
+                                                "textColor": "#111111",
+                                                "shadowStyle": "bevel",
+                                                "shadowColor": "#363030",
+                                                "borderStyle": "dashed",
+                                                "borderWidth": 1,
+                                                "borderColor": "#111111"
+                                          }
+                                    ]
+                              },
+                              {
+                                    "bgColor": "#b0b0b0",
+                                    "useBg": true,
+                                    "borderStyle": "dashed",
+                                    "borderColor": "#111111",
+                                    "blocks": [
+                                          {
+                                                "id": "b-zn3cpfm",
+                                                "type": "text",
+                                                "borderStyle": "none",
+                                                "borderWidth": 1,
+                                                "borderColor": "#111111",
+                                                "html": "<h2 style=\"text-align: center;\"><i><u><br></u></i></h2><h2 style=\"text-align: center;\"><i><u>a.g.e.n.e.r.a.d.a.s.</u> </i><span style=\"font-weight: normal;\">es un colectivo de arte cross con una preocupación particular por el límite entre el arte y la moda. La pieza de indumentaria como objeto trifásico, de exposición, de uso, y de performance, rompe los esquemas de la definición que operan sobre las tecnologías de género. De modo que permiten el tránsito hacia expresiones y experiencias diversas y dispares, confirmando así la posibilidad de un arte vivo, fluido y mutable.&nbsp;</span></h2><div><span style=\"font-weight: normal;\"><br></span></div>"
+                                          },
+                                          {
+                                                "id": "b-stzwjlc",
+                                                "type": "buttonList",
+                                                "listDir": "vertical",
+                                                "bullet": "• ",
+                                                "hoverEffect": "invert",
+                                                "useCustomBg": false,
+                                                "bgColor": "#c7c7c7",
+                                                "textColor": "#0d0d0d",
+                                                "shadowStyle": "bevel",
+                                                "shadowColor": "#111111",
+                                                "borderStyle": "solid",
+                                                "borderWidth": 1,
+                                                "borderColor": "#111111",
+                                                "items": [
+                                                      {
+                                                            "label": "2026 -  “Motivos?” Stand en Plateada Feria.",
+                                                            "subtext": "",
+                                                            "target": "cat-1795703514297",
+                                                            "actionType": "section",
+                                                            "bullet": "",
+                                                            "html": "<span style=\"font-weight: normal;\">2026 -  “Motivos?” Stand en Plateada Feria.</span>"
+                                                      },
+                                                      {
+                                                            "label": "2026 - “ El límite entre el Arte y la Moda, show de Talentos”",
+                                                            "subtext": "el escandalo se presenta en un nuevo concepto by ageneradas.coop: la primer feria y fashion film trans en villa ortuzar que cuestiona el límite entre el arte y la moda” un fuego todo el show 🔥 se reinventaron las reglas del juego ..",
+                                                            "target": "cat-1795703561639",
+                                                            "actionType": "section",
+                                                            "bullet": "",
+                                                            "html": "<span style=\"font-weight: normal;\">2026 - “ El límite entre el Arte y la Moda, show de Talentos”</span>",
+                                                            "subHtml": "<font color=\"#464649\">el escandalo se presenta en un nuevo concepto by ageneradas.coop: la primer feria y fashion film trans en villa ortuzar que cuestiona el límite entre el arte y la moda” un fuego todo el show 🔥 se reinventaron las reglas del juego .</font><font color=\"#ababb0\">.</font>"
+                                                      },
+                                                      {
+                                                            "label": "2025 - “ Asado de Fashion - Feria 420 todo el Show” Las Deudas.",
+                                                            "subtext": "a más de una se le va a salir el culo a fuera como la gallina",
+                                                            "target": "cat-1795703573596",
+                                                            "actionType": "section",
+                                                            "bullet": "",
+                                                            "html": "<span style=\"font-weight: normal;\">2025 - “ Asado de Fashion - Feria 420 todo el Show” Las Deudas.</span>"
+                                                      },
+                                                      {
+                                                            "label": "2025 - “ Perfectos Dragones - Desfile Agenero ” La Lengua.",
+                                                            "subtext": "",
+                                                            "target": "cat-1795703585495",
+                                                            "actionType": "section",
+                                                            "bullet": "",
+                                                            "html": "<span style=\"font-weight: normal;\">2025 - “ Perfectos Dragones - Desfile Agenero ” La Lengua.</span>"
+                                                      }
+                                                ]
+                                          }
+                                    ]
+                              },
+                              {
+                                    "bgColor": "",
+                                    "useBg": false,
+                                    "borderStyle": "none",
+                                    "borderColor": "#111111",
+                                    "blocks": []
+                              }
+                        ],
+                        "borderStyle": "dashed",
+                        "borderWidth": 1,
+                        "borderColor": "#111111",
+                        "hideMobile": false
+                  }
+            ]
+      },
+      "categories": [
+            {
+                  "id": "cat-1795704033320",
+                  "parentId": null,
+                  "hiddenInNav": false,
+                  "name": "PERFORMANCE - DANZA",
+                  "featuredImg": "",
+                  "featuredImages": [],
+                  "blocks": []
+            },
+            {
+                  "id": "cat-1795966045911",
+                  "name": "MODELO VIVO",
+                  "featuredImg": "",
+                  "featuredImages": [],
+                  "blocks": []
+            },
+            {
+                  "id": "cat-1795966073335",
+                  "name": "FOTOGRAFÍA Y ESTILISMOS",
+                  "featuredImg": "",
+                  "featuredImages": [],
+                  "blocks": []
+            },
+            {
+                  "id": "cat-1795966117365",
+                  "name": "MODELO DE MODA",
+                  "featuredImg": "",
+                  "featuredImages": [],
+                  "blocks": []
+            }
+      ]
+};
+  </script>
+
+  <script>
+    const STORAGE_KEY = "salumine_editor_v5";
+    let portfolioData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(INITIAL_DATA));
+    if (!portfolioData.theme) {
+      portfolioData.theme = { bg: "#2f1e0e", text: "#ffffff", accent: "#feecd2", border: "#ffffff", font: "'Times New Roman', Times, serif" };
+    }
+
+    let activeSectionId = "home";
+    let editorOpen = false;
+    let previewDevice = "desktop"; // "desktop" | "mobile"
+    let draggedIndex = null;
+
+    // Estado de galería en Lightbox
+    let lightboxGallery = [];
+    let lightboxCurrentIndex = 0;
+    let touchStartX = 0;
+
+    const appRoot = document.getElementById("appRoot");
+    const dynamicThemeStyle = document.getElementById("dynamic-theme-style");
+    const categoryListEl = document.getElementById("categoryList");
+    const newCatInputEl = document.getElementById("newCatInput");
+    const addCatBtn = document.getElementById("addCatBtn");
+    const blocksContainerEl = document.getElementById("blocksContainer");
+    const featuredImgEl = document.getElementById("featuredImg");
+    const homeBtn = document.getElementById("homeBtn");
+    const desktopDeviceBtn = document.getElementById("desktopDeviceBtn");
+    const mobileDeviceBtn = document.getElementById("mobileDeviceBtn");
+    const exitMobileBtn = document.getElementById("exitMobileBtn");
+    const toggleEditorBtn = document.getElementById("toggleEditorBtn");
+    const addTextBlockBtn = document.getElementById("addTextBlockBtn");
+    const togglePhotoAddBtn = document.getElementById("togglePhotoAddBtn");
+    const toggleVideoAddBtn = document.getElementById("toggleVideoAddBtn");
+    const addSpacerBlockBtn = document.getElementById("addSpacerBlockBtn");
+    const toggleThemeBoxBtn = document.getElementById("toggleThemeBoxBtn");
+    const themeBoxEl = document.getElementById("themeBox");
+    const themeBgInput = document.getElementById("themeBgInput");
+    const themeTextInput = document.getElementById("themeTextInput");
+    const themeAccentInput = document.getElementById("themeAccentInput");
+    const themeBorderInput = document.getElementById("themeBorderInput");
+    const themeFontSelect = document.getElementById("themeFontSelect");
+    const resetThemeBtn = document.getElementById("resetThemeBtn");
+    const quickAddBoxEl = document.getElementById("quickAddBox");
+    const quickVideoBoxEl = document.getElementById("quickVideoBox");
+    const driveLinksInputEl = document.getElementById("driveLinksInput");
+    const insertModeSelectEl = document.getElementById("insertModeSelect");
+    const defaultGridColsEl = document.getElementById("defaultGridCols");
+    const defaultMobileGridColsEl = document.getElementById("defaultMobileGridCols");
+    const defaultPhotoWidthEl = document.getElementById("defaultPhotoWidth");
+    const defaultPhotoBorderEl = document.getElementById("defaultPhotoBorder");
+    const insertPhotosBtn = document.getElementById("insertPhotosBtn");
+    const youtubeLinkInputEl = document.getElementById("youtubeLinkInput");
+    const defaultVideoRatioEl = document.getElementById("defaultVideoRatio");
+    const defaultVideoWidthEl = document.getElementById("defaultVideoWidth");
+    const defaultVideoBorderEl = document.getElementById("defaultVideoBorder");
+    const insertVideoBtn = document.getElementById("insertVideoBtn");
+    const saveAllBtn = document.getElementById("saveAllBtn");
+    const resetDataBtn = document.getElementById("resetDataBtn");
+    const exportEditHtmlBtn = document.getElementById("exportEditHtmlBtn");
+    const exportPublicHtmlBtn = document.getElementById("exportPublicHtmlBtn");
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxImgEl = document.getElementById("lightboxImg");
+    const lightboxCaptionEl = document.getElementById("lightboxCaption");
+    const lightboxCounterEl = document.getElementById("lightboxCounter");
+    const lightboxCloseEl = document.getElementById("lightboxClose");
+    const lightboxPrevEl = document.getElementById("lightboxPrev");
+    const lightboxNextEl = document.getElementById("lightboxNext");
+
+    function uid() {
+      return "b-" + Math.random().toString(36).slice(2, 9);
+    }
+
+    function applyGlobalTheme() {
+      const t = portfolioData.theme || { bg: "#2f1e0e", text: "#ffffff", accent: "#feecd2", border: "#ffffff", font: "'Times New Roman', Times, serif" };
+      dynamicThemeStyle.textContent = `
+        :root {
+          --bg-color: ${t.bg};
+          --text-color: ${t.text};
+          --accent-color: ${t.accent};
+          --border-color: ${t.border};
+          --font-main: ${t.font};
+        }
+      `;
+      themeBgInput.value = t.bg;
+      themeTextInput.value = t.text;
+      themeAccentInput.value = t.accent;
+      themeBorderInput.value = t.border;
+      themeFontSelect.value = t.font;
+    }
+
+    [
+      { el: themeBgInput, key: "bg" },
+      { el: themeTextInput, key: "text" },
+      { el: themeAccentInput, key: "accent" },
+      { el: themeBorderInput, key: "border" }
+    ].forEach(item => {
+      item.el.addEventListener("input", () => {
+        portfolioData.theme[item.key] = item.el.value;
+        applyGlobalTheme();
+      });
+      item.el.addEventListener("change", () => saveToStorage());
+    });
+
+    themeFontSelect.addEventListener("change", () => {
+      portfolioData.theme.font = themeFontSelect.value;
+      applyGlobalTheme();
+      saveToStorage();
+    });
+
+    resetThemeBtn.addEventListener("click", () => {
+      portfolioData.theme = { bg: "#2f1e0e", text: "#ffffff", accent: "#feecd2", border: "#ffffff", font: "'Times New Roman', Times, serif" };
+      applyGlobalTheme();
+      saveToStorage();
+    });
+
+    function setDevicePreview(mode) {
+      previewDevice = mode;
+      appRoot.classList.toggle("mobile-preview-mode", mode === "mobile");
+      desktopDeviceBtn.classList.toggle("active-btn", mode === "desktop");
+      mobileDeviceBtn.classList.toggle("active-btn", mode === "mobile");
+      renderBlocks();
+    }
+
+    desktopDeviceBtn.addEventListener("click", () => setDevicePreview("desktop"));
+    mobileDeviceBtn.addEventListener("click", () => setDevicePreview("mobile"));
+    exitMobileBtn.addEventListener("click", () => setDevicePreview("desktop"));
+
+    function extractDriveUrls(rawText) {
+      const urls = [];
+      const regex = /(?:\/d\/|id=)([a-zA-Z0-9_-]{25,})/g;
+      let match;
+      while ((match = regex.exec(rawText)) !== null) {
+        urls.push(`https://lh3.googleusercontent.com/d/${match[1]}`);
+      }
+      return urls;
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    function getFallbackDriveUrl(url) {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
+      }
+      return url;
+    }
+
+    // Funciones de apertura y navegación del Lightbox
+    function openLightbox(imagesArray, startIndex = 0, caption = "") {
+      lightboxGallery = imagesArray;
+      lightboxCurrentIndex = startIndex;
+      updateLightboxDisplay(caption);
+      lightboxEl.classList.add("open");
+    }
+
+    function updateLightboxDisplay(caption = "") {
+      const currentSrc = lightboxGallery[lightboxCurrentIndex];
+      lightboxImgEl.onerror = function() {
+        this.onerror = null;
+        this.src = getFallbackDriveUrl(currentSrc);
+      };
+      lightboxImgEl.src = currentSrc;
+      lightboxCaptionEl.textContent = caption;
+
+      if (lightboxGallery.length > 1) {
+        lightboxPrevEl.style.display = "block";
+        lightboxNextEl.style.display = "block";
+        lightboxCounterEl.style.display = "block";
+        lightboxCounterEl.textContent = `${lightboxCurrentIndex + 1} / ${lightboxGallery.length}`;
+      } else {
+        lightboxPrevEl.style.display = "none";
+        lightboxNextEl.style.display = "none";
+        lightboxCounterEl.style.display = "none";
+      }
+    }
+
+    function stepLightbox(delta) {
+      if (lightboxGallery.length <= 1) return;
+      lightboxCurrentIndex = (lightboxCurrentIndex + delta + lightboxGallery.length) % lightboxGallery.length;
+      updateLightboxDisplay("");
+    }
+
+    lightboxPrevEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepLightbox(-1);
+    });
+
+    lightboxNextEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepLightbox(1);
+    });
+
+    // Swipe táctil para celular en el lightbox
+    lightboxEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    lightboxEl.addEventListener("touchend", (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 40) {
+        stepLightbox(diff > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolioData));
+    }
+
+    function getCurrentSection() {
+      if (activeSectionId === "home") return portfolioData.home;
+      return portfolioData.categories.find(c => c.id === activeSectionId);
+    }
+
+    function getSectionPreviewImage(section) {
+      if (section.featuredImg) return section.featuredImg;
+      const firstImgBlock = section.blocks.find(b => b.type === "image" && b.src);
+      if (firstImgBlock) return firstImgBlock.src;
+      const firstGridBlock = section.blocks.find(b => b.type === "grid" && b.images && b.images.length > 0);
+      if (firstGridBlock) return firstGridBlock.images[0];
+      const firstVideoBlock = section.blocks.find(b => b.type === "youtube" && b.videoId);
+      if (firstVideoBlock) return `https://img.youtube.com/vi/${firstVideoBlock.videoId}/hqdefault.jpg`;
+      return portfolioData.home.featuredImg || "";
+    }
+
+    function setFeaturedImage(src) {
+      if (!src) return;
+      featuredImgEl.onerror = function() {
+        this.onerror = null;
+        this.src = getFallbackDriveUrl(src);
+      };
+      featuredImgEl.src = src;
+    }
+
+    function renderCategories() {
+      categoryListEl.innerHTML = "";
+      const topCats = portfolioData.categories.filter(c => !c.parentId);
+
+      topCats.forEach((cat, idx) => {
+        const subCats = portfolioData.categories.filter(c => c.parentId === cat.id);
+        const hasActiveChild = subCats.some(sc => sc.id === activeSectionId);
+
+        const groupLi = document.createElement("li");
+        groupLi.className = "cat-nav-group" + (hasActiveChild ? " has-active-child" : "");
+
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "category-item" + (activeSectionId === cat.id ? " active" : "");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = cat.name + (subCats.length > 0 ? " ▾" : "");
+        rowDiv.appendChild(nameSpan);
+
+        const actionsSpan = document.createElement("span");
+        actionsSpan.className = "cat-edit-actions";
+
+        if (idx > 0) {
+          const upCatBtn = document.createElement("button");
+          upCatBtn.className = "mini-btn";
+          upCatBtn.textContent = "←";
+          upCatBtn.title = "Mover antes";
+          upCatBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const realIdx = portfolioData.categories.indexOf(cat);
+            const prevIdx = portfolioData.categories.indexOf(topCats[idx - 1]);
+            portfolioData.categories[realIdx] = topCats[idx - 1];
+            portfolioData.categories[prevIdx] = cat;
+            saveToStorage();
+            renderCategories();
+          });
+          actionsSpan.appendChild(upCatBtn);
+        }
+
+        if (idx < topCats.length - 1) {
+          const downCatBtn = document.createElement("button");
+          downCatBtn.className = "mini-btn";
+          downCatBtn.textContent = "→";
+          downCatBtn.title = "Mover después";
+          downCatBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const realIdx = portfolioData.categories.indexOf(cat);
+            const nextIdx = portfolioData.categories.indexOf(topCats[idx + 1]);
+            portfolioData.categories[realIdx] = topCats[idx + 1];
+            portfolioData.categories[nextIdx] = cat;
+            saveToStorage();
+            renderCategories();
+          });
+          actionsSpan.appendChild(downCatBtn);
+        }
+
+        const addSubBtn = document.createElement("button");
+        addSubBtn.className = "mini-btn";
+        addSubBtn.textContent = "+sub";
+        addSubBtn.title = "Agregar subcategoría dentro de " + cat.name;
+        addSubBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const subName = prompt(`Nombre de la nueva subcategoría en "${cat.name}":`);
+          if (subName && subName.trim()) {
+            const newSubId = "cat-" + Date.now();
+            portfolioData.categories.push({
+              id: newSubId,
+              parentId: cat.id,
+              name: subName.trim(),
+              featuredImg: "",
+              blocks: []
+            });
+            activeSectionId = newSubId;
+            saveToStorage();
+            updateView();
+          }
+        });
+        actionsSpan.appendChild(addSubBtn);
+
+        const renameBtn = document.createElement("button");
+        renameBtn.className = "mini-btn";
+        renameBtn.textContent = "✎";
+        renameBtn.title = "Renombrar";
+        renameBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const newName = prompt("Nuevo nombre para la categoría:", cat.name);
+          if (newName && newName.trim()) {
+            cat.name = newName.trim();
+            saveToStorage();
+            updateView();
+          }
+        });
+        actionsSpan.appendChild(renameBtn);
+
+        const delCatBtn = document.createElement("button");
+        delCatBtn.className = "mini-btn";
+        delCatBtn.textContent = "x";
+        delCatBtn.title = "Eliminar categoría";
+        delCatBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (confirm(`¿Eliminar la categoría "${cat.name}" y sus subcategorías?`)) {
+            portfolioData.categories = portfolioData.categories.filter(c => c.id !== cat.id && c.parentId !== cat.id);
+            if (activeSectionId === cat.id || subCats.some(sc => sc.id === activeSectionId)) {
+              activeSectionId = "home";
+            }
+            saveToStorage();
+            updateView();
+          }
+        });
+        actionsSpan.appendChild(delCatBtn);
+
+        rowDiv.appendChild(actionsSpan);
+
+        rowDiv.addEventListener("mouseenter", () => {
+          const preview = getSectionPreviewImage(cat);
+          if (preview) setFeaturedImage(preview);
+        });
+
+        rowDiv.addEventListener("click", () => {
+          activeSectionId = cat.id;
+          updateView();
+        });
+
+        groupLi.appendChild(rowDiv);
+
+        if (subCats.length > 0) {
+          const dropDiv = document.createElement("div");
+          dropDiv.className = "subcat-dropdown";
+
+          subCats.forEach((sc, sIdx) => {
+            const scDiv = document.createElement("div");
+            scDiv.className = "subcat-item" + (activeSectionId === sc.id ? " active" : "");
+
+            const scName = document.createElement("span");
+            scName.textContent = "↳ " + sc.name;
+            scDiv.appendChild(scName);
+
+            const scActions = document.createElement("span");
+            scActions.className = "cat-edit-actions";
+
+            if (sIdx > 0) {
+              const upSc = document.createElement("button");
+              upSc.className = "mini-btn";
+              upSc.textContent = "↑";
+              upSc.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const rIdx = portfolioData.categories.indexOf(sc);
+                const pIdx = portfolioData.categories.indexOf(subCats[sIdx - 1]);
+                portfolioData.categories[rIdx] = subCats[sIdx - 1];
+                portfolioData.categories[pIdx] = sc;
+                saveToStorage();
+                renderCategories();
+              });
+              scActions.appendChild(upSc);
+            }
+
+            if (sIdx < subCats.length - 1) {
+              const dnSc = document.createElement("button");
+              dnSc.className = "mini-btn";
+              dnSc.textContent = "↓";
+              dnSc.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const rIdx = portfolioData.categories.indexOf(sc);
+                const nIdx = portfolioData.categories.indexOf(subCats[sIdx + 1]);
+                portfolioData.categories[rIdx] = subCats[sIdx + 1];
+                portfolioData.categories[nIdx] = sc;
+                saveToStorage();
+                renderCategories();
+              });
+              scActions.appendChild(dnSc);
+            }
+
+            const renSc = document.createElement("button");
+            renSc.className = "mini-btn";
+            renSc.textContent = "✎";
+            renSc.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const n = prompt("Nuevo nombre para la subcategoría:", sc.name);
+              if (n && n.trim()) {
+                sc.name = n.trim();
+                saveToStorage();
+                updateView();
+              }
+            });
+            scActions.appendChild(renSc);
+
+            const delSc = document.createElement("button");
+            delSc.className = "mini-btn";
+            delSc.textContent = "x";
+            delSc.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (confirm(`¿Eliminar la subcategoría "${sc.name}"?`)) {
+                portfolioData.categories = portfolioData.categories.filter(c => c.id !== sc.id);
+                if (activeSectionId === sc.id) activeSectionId = cat.id;
+                saveToStorage();
+                updateView();
+              }
+            });
+            scActions.appendChild(delSc);
+
+            scDiv.appendChild(scActions);
+
+            scDiv.addEventListener("mouseenter", () => {
+              const preview = getSectionPreviewImage(sc);
+              if (preview) setFeaturedImage(preview);
+            });
+
+            scDiv.addEventListener("click", (e) => {
+              e.stopPropagation();
+              activeSectionId = sc.id;
+              updateView();
+            });
+
+            dropDiv.appendChild(scDiv);
+          });
+
+          groupLi.appendChild(dropDiv);
+        }
+
+        categoryListEl.appendChild(groupLi);
+      });
+
+      homeBtn.className = "site-title" + (activeSectionId === "home" ? " active" : "");
+    }
+
+    addCatBtn.addEventListener("click", () => {
+      const val = newCatInputEl.value.trim();
+      if (!val) return;
+      const newId = "cat-" + Date.now();
+      portfolioData.categories.push({
+        id: newId,
+        name: val,
+        featuredImg: "",
+        blocks: []
+      });
+      newCatInputEl.value = "";
+      activeSectionId = newId;
+      saveToStorage();
+      updateView();
+    });
+
+    function createRichToolbar(editableDiv) {
+      const bar = document.createElement("div");
+      bar.className = "rich-toolbar";
+
+      const buttons = [
+        { label: "H1", cmd: "formatBlock", val: "H1", title: "Título principal" },
+        { label: "H2", cmd: "formatBlock", val: "H2", title: "Subtítulo" },
+        { label: "H3", cmd: "formatBlock", val: "H3", title: "Ficha técnica" },
+        { label: "P", cmd: "formatBlock", val: "P", title: "Párrafo normal" },
+        { label: "<b>B</b>", cmd: "bold", title: "Negrita" },
+        { label: "<i>I</i>", cmd: "italic", title: "Cursiva" },
+        { label: "<u>U</u>", cmd: "underline", title: "Subrayado" },
+        { label: "<s>S</s>", cmd: "strikeThrough", title: "Tachado" },
+        { label: "Izq", cmd: "justifyLeft", title: "Alinear izquierda" },
+        { label: "Cen", cmd: "justifyCenter", title: "Centrar" },
+        { label: "Der", cmd: "justifyRight", title: "Alinear derecha" },
+        { label: "Lista", cmd: "insertUnorderedList", title: "Lista" },
+        { label: "Cita", cmd: "formatBlock", val: "BLOCKQUOTE", title: "Cita" }
+      ];
+
+      buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-btn";
+        btn.innerHTML = b.label;
+        btn.title = b.title;
+        btn.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          editableDiv.focus();
+          document.execCommand(b.cmd, false, b.val || null);
+        });
+        bar.appendChild(btn);
+      });
+
+      const linkBtn = document.createElement("button");
+      linkBtn.type = "button";
+      linkBtn.className = "mini-btn";
+      linkBtn.textContent = "Link";
+      linkBtn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        const url = prompt("Pegá la URL del enlace:", "https://");
+        if (url) {
+          editableDiv.focus();
+          document.execCommand("createLink", false, url);
+        }
+      });
+      bar.appendChild(linkBtn);
+
+      const sizeSelect = document.createElement("select");
+      sizeSelect.className = "rich-select";
+      [
+        { label: "Tamaño", val: "" },
+        { label: "Chico", val: "2" },
+        { label: "Normal", val: "3" },
+        { label: "Mediano", val: "4" },
+        { label: "Grande", val: "5" },
+        { label: "Gigante", val: "6" }
+      ].forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.val;
+        o.textContent = opt.label;
+        sizeSelect.appendChild(o);
+      });
+      sizeSelect.addEventListener("change", () => {
+        if (sizeSelect.value) {
+          editableDiv.focus();
+          document.execCommand("fontSize", false, sizeSelect.value);
+          sizeSelect.value = "";
+        }
+      });
+      bar.appendChild(sizeSelect);
+
+      [
+        { label: "Rosa", color: "#ff1493" },
+        { label: "Negro", color: "#111111" },
+        { label: "Gris", color: "#666666" }
+      ].forEach(c => {
+        const cBtn = document.createElement("button");
+        cBtn.type = "button";
+        cBtn.className = "mini-btn";
+        cBtn.textContent = c.label;
+        cBtn.style.color = c.color;
+        cBtn.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          editableDiv.focus();
+          document.execCommand("foreColor", false, c.color);
+        });
+        bar.appendChild(cBtn);
+      });
+
+      const colorWrap = document.createElement("label");
+      colorWrap.className = "color-wrap";
+      colorWrap.textContent = "Color ";
+      const colorInput = document.createElement("input");
+      colorInput.type = "color";
+      colorInput.value = "#ff1493";
+      colorInput.addEventListener("input", () => {
+        editableDiv.focus();
+        document.execCommand("foreColor", false, colorInput.value);
+      });
+      colorWrap.appendChild(colorInput);
+      bar.appendChild(colorWrap);
+
+      const cleanBtn = document.createElement("button");
+      cleanBtn.type = "button";
+      cleanBtn.className = "mini-btn";
+      cleanBtn.textContent = "Limpiar";
+      cleanBtn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        editableDiv.focus();
+        document.execCommand("removeFormat", false, null);
+      });
+      bar.appendChild(cleanBtn);
+
+      return bar;
+    }
+
+    function getActiveWidth(block) {
+      if (previewDevice === "mobile") {
+        return block.mobileWidth !== undefined ? block.mobileWidth : 100;
+      }
+      return block.width || 100;
+    }
+
+    function applyBlockGeometry(blockEl, blockInner, block) {
+      const w = getActiveWidth(block);
+      const align = previewDevice === "mobile" && block.align === "sticker" ? "center" : (block.align || "flow");
+
+      blockEl.className = `block-item align-${align}` + (block.hideMobile ? " hidden-on-mobile" : "");
+      blockEl.style.left = "";
+      blockEl.style.top = "";
+      blockEl.style.width = "";
+      blockInner.style.width = "";
+
+      if (previewDevice === "mobile") {
+        if (block.hideMobile && !editorOpen) {
+          blockEl.style.display = "none";
+          return;
+        } else {
+          blockEl.style.display = "";
+        }
+        if (align === "flow") {
+          blockEl.style.width = w >= 98 ? "100%" : `calc(${w}% - 6px)`;
+        } else {
+          blockInner.style.width = w + "%";
+        }
+        return;
+      }
+
+      blockEl.style.display = "";
+      if (align === "sticker") {
+        blockEl.style.width = w + "%";
+        blockEl.style.left = (block.x || 40) + "px";
+        blockEl.style.top = (block.y || 40) + "px";
+      } else if (align === "flow") {
+        blockEl.style.width = w >= 98 ? "100%" : `calc(${w}% - 8px)`;
+      } else {
+        blockInner.style.width = w + "%";
+      }
+    }
+
+    function applyElementBorder(el, block) {
+      const style = block.borderStyle !== undefined ? block.borderStyle : "dashed";
+      const width = block.borderWidth || 1;
+      const color = block.borderColor || "#111111";
+      const radius = block.borderRadius || "0px";
+
+      if (style === "none") {
+        el.style.border = "none";
+      } else {
+        el.style.border = `${width}px ${style} ${color}`;
+      }
+      el.style.borderRadius = radius;
+    }
+
+    function appendBorderControls(container, block, onUpdateCallback) {
+      const borderSelect = document.createElement("select");
+      borderSelect.className = "rich-select";
+      borderSelect.title = "Estilo de borde";
+      [
+        { label: "borde: dashed", val: "dashed" },
+        { label: "sin borde", val: "none" },
+        { label: "borde: sólido", val: "solid" },
+        { label: "borde: puntos", val: "dotted" },
+        { label: "borde: doble", val: "double" }
+      ].forEach(bOpt => {
+        const o = document.createElement("option");
+        o.value = bOpt.val;
+        o.textContent = bOpt.label;
+        if ((block.borderStyle !== undefined ? block.borderStyle : "dashed") === bOpt.val) o.selected = true;
+        borderSelect.appendChild(o);
+      });
+      borderSelect.addEventListener("change", () => {
+        block.borderStyle = borderSelect.value;
+        onUpdateCallback();
+        saveToStorage();
+      });
+      container.appendChild(borderSelect);
+
+      const thickSelect = document.createElement("select");
+      thickSelect.className = "rich-select";
+      thickSelect.title = "Grosor de borde";
+      [1, 2, 3, 5].forEach(px => {
+        const o = document.createElement("option");
+        o.value = px;
+        o.textContent = px + "px";
+        if ((block.borderWidth || 1) === px) o.selected = true;
+        thickSelect.appendChild(o);
+      });
+      thickSelect.addEventListener("change", () => {
+        block.borderWidth = parseInt(thickSelect.value, 10);
+        onUpdateCallback();
+        saveToStorage();
+      });
+      container.appendChild(thickSelect);
+
+      const radiusSelect = document.createElement("select");
+      radiusSelect.className = "rich-select";
+      radiusSelect.title = "Esquinas redondeadas";
+      [
+        { label: "recto", val: "0px" },
+        { label: "suave 8px", val: "8px" },
+        { label: "redondo 20px", val: "20px" },
+        { label: "óvalo 50%", val: "50%" }
+      ].forEach(rOpt => {
+        const o = document.createElement("option");
+        o.value = rOpt.val;
+        o.textContent = rOpt.label;
+        if ((block.borderRadius || "0px") === rOpt.val) o.selected = true;
+        radiusSelect.appendChild(o);
+      });
+      radiusSelect.addEventListener("change", () => {
+        block.borderRadius = radiusSelect.value;
+        onUpdateCallback();
+        saveToStorage();
+      });
+      container.appendChild(radiusSelect);
+
+      const bColorWrap = document.createElement("label");
+      bColorWrap.className = "color-wrap";
+      bColorWrap.title = "Color del borde";
+      const bColorInput = document.createElement("input");
+      bColorInput.type = "color";
+      bColorInput.value = block.borderColor || "#111111";
+      bColorInput.addEventListener("input", () => {
+        block.borderColor = bColorInput.value;
+        onUpdateCallback();
+      });
+      bColorInput.addEventListener("change", () => {
+        saveToStorage();
+      });
+      bColorWrap.appendChild(bColorInput);
+      container.appendChild(bColorWrap);
+    }
+
+    function renderBlocks() {
+      blocksContainerEl.innerHTML = "";
+      const section = getCurrentSection();
+      if (!section) return;
+
+      setFeaturedImage(getSectionPreviewImage(section));
+
+      section.blocks.forEach((block, index) => {
+        if (!block.width) block.width = block.type === "image" ? 48 : 100;
+        if (block.mobileWidth === undefined) block.mobileWidth = 100;
+        if (!block.align) block.align = "flow";
+        if (block.borderStyle === undefined) block.borderStyle = "dashed";
+        if (!block.borderWidth) block.borderWidth = 1;
+        if (!block.borderColor) block.borderColor = "#111111";
+
+        const blockEl = document.createElement("div");
+        const blockInner = document.createElement("div");
+        blockInner.className = "block-inner";
+
+        applyBlockGeometry(blockEl, blockInner, block);
+
+        blockEl.draggable = editorOpen && block.align !== "sticker";
+
+        blockEl.addEventListener("dragstart", (e) => {
+          if (!editorOpen || block.align === "sticker") return;
+          draggedIndex = index;
+          blockEl.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        });
+
+        blockEl.addEventListener("dragend", () => {
+          blockEl.classList.remove("dragging");
+          draggedIndex = null;
+        });
+
+        blockEl.addEventListener("dragover", (e) => {
+          if (!editorOpen || draggedIndex === null || block.align === "sticker") return;
+          e.preventDefault();
+        });
+
+        blockEl.addEventListener("drop", (e) => {
+          if (!editorOpen || draggedIndex === null || draggedIndex === index || block.align === "sticker") return;
+          e.preventDefault();
+          const moved = section.blocks.splice(draggedIndex, 1)[0];
+          section.blocks.splice(index, 0, moved);
+          saveToStorage();
+          renderBlocks();
+        });
+
+        function enableStickerDrag(handleElement) {
+          handleElement.addEventListener("pointerdown", (e) => {
+            if (block.align !== "sticker" || previewDevice === "mobile") return;
+            if (e.target.closest("button") || e.target.closest("input") || e.target.closest("select") || e.target.closest("iframe") || e.target.classList.contains("free-resize-handle")) return;
+            e.preventDefault();
+
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const origX = block.x || 40;
+            const origY = block.y || 40;
+
+            function onMove(ev) {
+              const dx = ev.clientX - startX;
+              const dy = ev.clientY - startY;
+              block.x = Math.max(0, Math.round(origX + dx));
+              block.y = Math.max(0, Math.round(origY + dy));
+              blockEl.style.left = block.x + "px";
+              blockEl.style.top = block.y + "px";
+            }
+
+            function onUp() {
+              window.removeEventListener("pointermove", onMove);
+              window.removeEventListener("pointerup", onUp);
+              saveToStorage();
+            }
+
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
+          });
+        }
+
+        // Controles superiores del bloque
+        const controls = document.createElement("div");
+        controls.className = "block-controls";
+
+        const leftCtrl = document.createElement("div");
+        leftCtrl.className = "ctrl-group";
+
+        const dragHandle = document.createElement("span");
+        dragHandle.className = "drag-handle";
+        dragHandle.textContent = block.align === "sticker" ? "✥ mover" : "⋮⋮";
+        dragHandle.title = block.align === "sticker" ? "Arrastrar libremente" : "Arrastrar para reordenar";
+        leftCtrl.appendChild(dragHandle);
+
+        if (block.align !== "sticker") {
+          const upBtn = document.createElement("button");
+          upBtn.className = "mini-btn";
+          upBtn.textContent = "↑";
+          upBtn.disabled = index === 0;
+          upBtn.addEventListener("click", () => {
+            if (index > 0) {
+              const temp = section.blocks[index - 1];
+              section.blocks[index - 1] = section.blocks[index];
+              section.blocks[index] = temp;
+              saveToStorage();
+              renderBlocks();
+            }
+          });
+          leftCtrl.appendChild(upBtn);
+
+          const downBtn = document.createElement("button");
+          downBtn.className = "mini-btn";
+          downBtn.textContent = "↓";
+          downBtn.disabled = index === section.blocks.length - 1;
+          downBtn.addEventListener("click", () => {
+            if (index < section.blocks.length - 1) {
+              const temp = section.blocks[index + 1];
+              section.blocks[index + 1] = section.blocks[index];
+              section.blocks[index] = temp;
+              saveToStorage();
+              renderBlocks();
+            }
+          });
+          leftCtrl.appendChild(downBtn);
+        }
+
+        // Posiciones
+        [
+          { label: "grilla", val: "flow" },
+          { label: "izq", val: "left" },
+          { label: "centro", val: "center" },
+          { label: "der", val: "right" },
+          { label: "sticker", val: "sticker" }
+        ].forEach(al => {
+          const alBtn = document.createElement("button");
+          alBtn.className = "mini-btn" + (block.align === al.val ? " selected" : "");
+          alBtn.textContent = al.label;
+          alBtn.addEventListener("click", () => {
+            block.align = al.val;
+            if (al.val === "sticker" && (block.x === undefined || block.y === undefined)) {
+              block.x = 60;
+              block.y = 60;
+            }
+            saveToStorage();
+            renderBlocks();
+          });
+          leftCtrl.appendChild(alBtn);
+        });
+
+        // Botón específico para ocultar en celular
+        const hideMobBtn = document.createElement("button");
+        hideMobBtn.className = "mini-btn" + (block.hideMobile ? " selected" : "");
+        hideMobBtn.textContent = block.hideMobile ? "oculto en celu" : "ver en celu";
+        hideMobBtn.title = "Mostrar u ocultar este bloque cuando se abre desde el celular";
+        hideMobBtn.addEventListener("click", () => {
+          block.hideMobile = !block.hideMobile;
+          saveToStorage();
+          renderBlocks();
+        });
+        leftCtrl.appendChild(hideMobBtn);
+
+        // Controles derechos (sensibles al modo compu vs celu)
+        const rightCtrl = document.createElement("div");
+        rightCtrl.className = "ctrl-group";
+
+        const currentW = getActiveWidth(block);
+        const deviceTag = document.createElement("span");
+        deviceTag.style.fontSize = "10px";
+        deviceTag.style.color = previewDevice === "mobile" ? "var(--accent-color)" : "inherit";
+        deviceTag.textContent = previewDevice === "mobile" ? "📱" : "🖥️";
+        rightCtrl.appendChild(deviceTag);
+
+        const widthLabel = document.createElement("span");
+        widthLabel.className = "width-label";
+        widthLabel.textContent = currentW + "%";
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = "20";
+        slider.max = "100";
+        slider.value = currentW;
+        slider.className = "width-slider";
+        slider.title = previewDevice === "mobile" ? "Ancho en celular" : "Ancho en computadora";
+        slider.addEventListener("input", () => {
+          const val = parseInt(slider.value, 10);
+          if (previewDevice === "mobile") {
+            block.mobileWidth = val;
+          } else {
+            block.width = val;
+          }
+          widthLabel.textContent = val + "%";
+          applyBlockGeometry(blockEl, blockInner, block);
+        });
+        slider.addEventListener("change", () => {
+          saveToStorage();
+        });
+
+        rightCtrl.appendChild(slider);
+        rightCtrl.appendChild(widthLabel);
+
+        const sizePresets = previewDevice === "mobile"
+          ? [
+              { label: "1/2 celu", val: 48 },
+              { label: "100% celu", val: 100 }
+            ]
+          : [
+              { label: "1/3", val: 32 },
+              { label: "1/2", val: 48 },
+              { label: "2/3", val: 66 },
+              { label: "100%", val: 100 }
+            ];
+
+        sizePresets.forEach(sz => {
+          const szBtn = document.createElement("button");
+          szBtn.className = "mini-btn" + (currentW === sz.val ? " selected" : "");
+          szBtn.textContent = sz.label;
+          szBtn.addEventListener("click", () => {
+            if (previewDevice === "mobile") {
+              block.mobileWidth = sz.val;
+            } else {
+              block.width = sz.val;
+            }
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(szBtn);
+        });
+
+        // Botón duplicar bloque
+        const dupBtn = document.createElement("button");
+        dupBtn.className = "mini-btn";
+        dupBtn.textContent = "⧉";
+        dupBtn.title = "Duplicar bloque";
+        dupBtn.addEventListener("click", () => {
+          const copy = JSON.parse(JSON.stringify(block));
+          copy.id = uid();
+          if (copy.align === "sticker") {
+            copy.x = (copy.x || 40) + 25;
+            copy.y = (copy.y || 40) + 25;
+          }
+          section.blocks.splice(index + 1, 0, copy);
+          saveToStorage();
+          renderBlocks();
+        });
+
+        // Render según tipo de bloque
+        if (block.type === "text") {
+          const contentDiv = document.createElement("div");
+          contentDiv.className = "text-block-content";
+          contentDiv.innerHTML = block.html || "";
+          contentDiv.contentEditable = editorOpen;
+          applyElementBorder(contentDiv, block);
+
+          appendBorderControls(rightCtrl, block, () => {
+            applyElementBorder(contentDiv, block);
+          });
+
+          contentDiv.addEventListener("input", () => {
+            block.html = contentDiv.innerHTML;
+            saveToStorage();
+          });
+
+          contentDiv.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const text = (e.originalEvent || e).clipboardData.getData("text/plain");
+            document.execCommand("insertText", false, text);
+          });
+
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.title = "Eliminar bloque";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+
+          const richBar = createRichToolbar(contentDiv);
+          blockInner.appendChild(richBar);
+          blockInner.appendChild(contentDiv);
+
+        } else if (block.type === "spacer") {
+          const spacerWrap = document.createElement("div");
+          spacerWrap.className = "spacer-block-inner";
+          spacerWrap.style.height = (block.height || 30) + "px";
+
+          const line = document.createElement("div");
+          line.className = "spacer-line";
+          const st = block.borderStyle !== undefined ? block.borderStyle : "dashed";
+          line.style.borderTop = st === "none" ? "none" : `${block.borderWidth || 1}px ${st} ${block.borderColor || "#111111"}`;
+          spacerWrap.appendChild(line);
+
+          const hSelect = document.createElement("select");
+          hSelect.className = "rich-select";
+          hSelect.title = "Altura del espacio";
+          [16, 30, 60, 100, 160].forEach(px => {
+            const o = document.createElement("option");
+            o.value = px;
+            o.textContent = "alto: " + px + "px";
+            if ((block.height || 30) === px) o.selected = true;
+            hSelect.appendChild(o);
+          });
+          hSelect.addEventListener("change", () => {
+            block.height = parseInt(hSelect.value, 10);
+            spacerWrap.style.height = block.height + "px";
+            saveToStorage();
+          });
+          rightCtrl.appendChild(hSelect);
+
+          appendBorderControls(rightCtrl, block, () => {
+            const s = block.borderStyle !== undefined ? block.borderStyle : "dashed";
+            line.style.borderTop = s === "none" ? "none" : `${block.borderWidth || 1}px ${s} ${block.borderColor || "#111111"}`;
+          });
+
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+          blockInner.appendChild(spacerWrap);
+
+        } else if (block.type === "image") {
+          const figure = document.createElement("div");
+          figure.className = "image-block-figure";
+
+          const img = document.createElement("img");
+          img.src = block.src;
+          img.loading = "lazy";
+          applyElementBorder(img, block);
+
+          appendBorderControls(rightCtrl, block, () => {
+            applyElementBorder(img, block);
+          });
+
+          const coverBtn = document.createElement("button");
+          coverBtn.className = "mini-btn" + (section.featuredImg === block.src ? " selected" : "");
+          coverBtn.textContent = "portada";
+          coverBtn.title = "Usar como foto horizontal izquierda";
+          coverBtn.addEventListener("click", () => {
+            section.featuredImg = block.src;
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(coverBtn);
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.title = "Eliminar bloque";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+
+          img.onerror = function() {
+            this.onerror = null;
+            this.src = getFallbackDriveUrl(block.src);
+          };
+
+          img.addEventListener("click", () => {
+            if (editorOpen && block.align === "sticker") return;
+            openLightbox([block.src], 0, block.caption || "");
+          });
+
+          figure.appendChild(img);
+
+          if (block.caption && block.caption.trim() !== "") {
+            const cap = document.createElement("div");
+            cap.className = "image-caption";
+            cap.textContent = block.caption;
+            figure.appendChild(cap);
+          }
+
+          const capInput = document.createElement("input");
+          capInput.type = "text";
+          capInput.className = "caption-input";
+          capInput.placeholder = "Epígrafe o ficha de la foto (opcional)...";
+          capInput.value = block.caption || "";
+          capInput.addEventListener("input", () => {
+            block.caption = capInput.value;
+            saveToStorage();
+          });
+          figure.appendChild(capInput);
+
+          blockInner.appendChild(figure);
+
+        } else if (block.type === "youtube") {
+          const videoWrap = document.createElement("div");
+          videoWrap.className = "video-block-wrapper";
+          videoWrap.style.aspectRatio = block.aspectRatio || "16 / 9";
+          applyElementBorder(videoWrap, block);
+
+          const ratioSelect = document.createElement("select");
+          ratioSelect.className = "rich-select";
+          ratioSelect.title = "Formato de video";
+          [
+            { label: "16:9", val: "16 / 9" },
+            { label: "4:3", val: "4 / 3" },
+            { label: "9:16", val: "9 / 16" },
+            { label: "1:1", val: "1 / 1" }
+          ].forEach(rOpt => {
+            const o = document.createElement("option");
+            o.value = rOpt.val;
+            o.textContent = rOpt.label;
+            if ((block.aspectRatio || "16 / 9") === rOpt.val) o.selected = true;
+            ratioSelect.appendChild(o);
+          });
+          ratioSelect.addEventListener("change", () => {
+            block.aspectRatio = ratioSelect.value;
+            videoWrap.style.aspectRatio = block.aspectRatio;
+            saveToStorage();
+          });
+          rightCtrl.appendChild(ratioSelect);
+
+          appendBorderControls(rightCtrl, block, () => {
+            applyElementBorder(videoWrap, block);
+          });
+
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.title = "Eliminar video";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+
+          const iframe = document.createElement("iframe");
+          iframe.src = `https://www.youtube.com/embed/${block.videoId}`;
+          iframe.title = "YouTube video";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          videoWrap.appendChild(iframe);
+          blockInner.appendChild(videoWrap);
+
+          if (block.caption && block.caption.trim() !== "") {
+            const cap = document.createElement("div");
+            cap.className = "image-caption";
+            cap.textContent = block.caption;
+            blockInner.appendChild(cap);
+          }
+
+          const capInput = document.createElement("input");
+          capInput.type = "text";
+          capInput.className = "caption-input";
+          capInput.placeholder = "Epígrafe o ficha del video (opcional)...";
+          capInput.value = block.caption || "";
+          capInput.addEventListener("input", () => {
+            block.caption = capInput.value;
+            saveToStorage();
+          });
+          blockInner.appendChild(capInput);
+
+
+        } else if (block.type === "columns") {
+          const colsGrid = document.createElement("div");
+          colsGrid.className = "columns-block-grid";
+          colsGrid.style.gridTemplateColumns = block.template || "1fr 1fr 1fr";
+          colsGrid.style.gap = (block.gap || 12) + "px";
+          applyElementBorder(colsGrid, block);
+
+          const tplSel = document.createElement("select");
+          tplSel.className = "rich-select";
+          [
+            { label: "2 cols", val: "1fr 1fr" },
+            { label: "3 cols", val: "1fr 1fr 1fr" },
+            { label: "1/3 + 2/3", val: "1fr 2fr" },
+            { label: "2/3 + 1/3", val: "2fr 1fr" }
+          ].forEach(opt => {
+            const o = document.createElement("option");
+            o.value = opt.val;
+            o.textContent = opt.label;
+            if ((block.template || "1fr 1fr 1fr") === opt.val) o.selected = true;
+            tplSel.appendChild(o);
+          });
+          tplSel.addEventListener("change", () => {
+            block.template = tplSel.value;
+            const targetCount = tplSel.value.split(" ").length;
+            block.columns = block.columns || [];
+            while (block.columns.length < targetCount) {
+              block.columns.push({ bgColor: "", useBg: false, borderStyle: "none", borderColor: "#ffffff", blocks: [] });
+            }
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(tplSel);
+
+          appendBorderControls(rightCtrl, block, () => {
+            applyElementBorder(colsGrid, block);
+          });
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+
+          const colCount = (block.template || "1fr 1fr 1fr").split(" ").length;
+          (block.columns || []).slice(0, colCount).forEach((col, cIdx) => {
+            const cell = document.createElement("div");
+            cell.className = "column-cell";
+            if (col.useBg && col.bgColor) cell.style.background = col.bgColor;
+            applyElementBorder(cell, col);
+
+            (col.blocks || []).forEach((sub, sIdx) => {
+              const subBox = document.createElement("div");
+              subBox.className = "col-sub-block";
+
+              const subCtrl = document.createElement("div");
+              subCtrl.className = "col-sub-controls";
+
+              if (sIdx > 0) {
+                const upB = document.createElement("button");
+                upB.className = "mini-btn";
+                upB.textContent = "↑";
+                upB.addEventListener("click", () => {
+                  const t = col.blocks[sIdx - 1];
+                  col.blocks[sIdx - 1] = col.blocks[sIdx];
+                  col.blocks[sIdx] = t;
+                  saveToStorage();
+                  renderBlocks();
+                });
+                subCtrl.appendChild(upB);
+              }
+
+              appendBorderControls(subCtrl, sub, () => renderBlocks());
+
+              if (sub.type === "buttonList") {
+                const addItemBtn = document.createElement("button");
+                addItemBtn.className = "mini-btn";
+                addItemBtn.textContent = "+ ítem";
+                addItemBtn.addEventListener("click", () => {
+                  const lbl = prompt("Texto del botón:");
+                  if (!lbl) return;
+                  const desc = prompt("Subtexto descriptivo (opcional):", "");
+                  const url = prompt("Link URL (o dejar vacío):", "https://");
+                  sub.items = sub.items || [];
+                  sub.items.push({
+                    label: lbl,
+                    html: lbl,
+                    subtext: desc || "",
+                    actionType: "url",
+                    target: url || "#"
+                  });
+                  saveToStorage();
+                  renderBlocks();
+                });
+                subCtrl.appendChild(addItemBtn);
+              }
+
+              const delSub = document.createElement("button");
+              delSub.className = "mini-btn";
+              delSub.textContent = "x";
+              delSub.addEventListener("click", () => {
+                col.blocks.splice(sIdx, 1);
+                saveToStorage();
+                renderBlocks();
+              });
+              subCtrl.appendChild(delSub);
+              subBox.appendChild(subCtrl);
+
+              if (sub.type === "image") {
+                const fig = document.createElement("div");
+                fig.className = "image-block-figure";
+                const img = document.createElement("img");
+                img.src = sub.src;
+                img.loading = "lazy";
+                applyElementBorder(img, sub);
+                img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(sub.src); };
+                img.addEventListener("click", () => openLightbox([sub.src], 0, sub.caption || ""));
+                fig.appendChild(img);
+                subBox.appendChild(fig);
+              } else if (sub.type === "text") {
+                const d = document.createElement("div");
+                d.className = "text-block-content";
+                d.innerHTML = sub.html || "";
+                d.contentEditable = editorOpen;
+                applyElementBorder(d, sub);
+                d.addEventListener("input", () => {
+                  sub.html = d.innerHTML;
+                  saveToStorage();
+                });
+                if (editorOpen) subBox.appendChild(createRichToolbar(d));
+                subBox.appendChild(d);
+              } else if (sub.type === "button") {
+                const btn = document.createElement(sub.actionType === "url" ? "a" : "button");
+                btn.className = "custom-action-btn";
+                applyElementBorder(btn, sub);
+                if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                if (sub.textColor) btn.style.color = sub.textColor;
+                btn.textContent = sub.label || "botón";
+                if (sub.actionType === "url") {
+                  btn.href = sub.target || "#";
+                  btn.target = "_blank";
+                  btn.rel = "noopener";
+                  if (editorOpen) btn.addEventListener("click", e => e.preventDefault());
+                } else {
+                  btn.type = "button";
+                  btn.addEventListener("click", () => {
+                    if (editorOpen) return;
+                    if (sub.target && (sub.target === "home" || portfolioData.categories.some(c => c.id === sub.target))) {
+                      activeSectionId = sub.target;
+                      updateView();
+                    }
+                  });
+                }
+                subBox.appendChild(btn);
+              } else if (sub.type === "buttonList") {
+                const wrap = document.createElement("div");
+                wrap.className = "btn-list-wrap";
+                (sub.items || []).forEach(it => {
+                  const entry = document.createElement("div");
+                  entry.className = "btn-list-entry";
+                  const isUrl = it.actionType === "url";
+                  const btn = document.createElement(isUrl ? "a" : "button");
+                  btn.className = "btn-list-item-btn";
+                  applyElementBorder(btn, sub);
+                  if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                  if (sub.textColor) btn.style.color = sub.textColor;
+                  btn.innerHTML = (it.bullet || sub.bullet || "") + (it.html || it.label || "ítem");
+                  if (isUrl) {
+                    btn.href = it.target || "#";
+                    btn.target = "_blank";
+                    btn.rel = "noopener";
+                    if (editorOpen) btn.addEventListener("click", e => e.preventDefault());
+                  } else {
+                    btn.type = "button";
+                    btn.addEventListener("click", () => {
+                      if (editorOpen) return;
+                      if (it.target && (it.target === "home" || portfolioData.categories.some(c => c.id === it.target))) {
+                        activeSectionId = it.target;
+                        updateView();
+                      }
+                    });
+                  }
+                  entry.appendChild(btn);
+                  if (it.subHtml || it.subtext) {
+                    const sd = document.createElement("div");
+                    sd.className = "btn-list-subtext";
+                    sd.innerHTML = it.subHtml || it.subtext;
+                    entry.appendChild(sd);
+                  }
+                  wrap.appendChild(entry);
+                });
+                subBox.appendChild(wrap);
+              }
+
+              cell.appendChild(subBox);
+            });
+
+            const addBar = document.createElement("div");
+            addBar.className = "col-add-bar";
+
+            const addTxtColBtn = document.createElement("button");
+            addTxtColBtn.className = "mini-btn";
+            addTxtColBtn.textContent = "+ texto";
+            addTxtColBtn.addEventListener("click", () => {
+              col.blocks = col.blocks || [];
+              col.blocks.push({ id: uid(), type: "text", borderStyle: "none", html: "<p>Texto en columna...</p>" });
+              saveToStorage();
+              renderBlocks();
+            });
+            addBar.appendChild(addTxtColBtn);
+
+            const addImgColBtn = document.createElement("button");
+            addImgColBtn.className = "mini-btn";
+            addImgColBtn.textContent = "+ foto";
+            addImgColBtn.addEventListener("click", () => {
+              const link = prompt("Pegá link de Google Drive:");
+              if (!link) return;
+              const urls = extractDriveUrls(link);
+              if (urls[0]) {
+                col.blocks = col.blocks || [];
+                col.blocks.push({ id: uid(), type: "image", src: urls[0], borderStyle: "none" });
+                saveToStorage();
+                renderBlocks();
+              }
+            });
+            addBar.appendChild(addImgColBtn);
+
+            const addListColBtn = document.createElement("button");
+            addListColBtn.className = "mini-btn";
+            addListColBtn.textContent = "+ lista botones";
+            addListColBtn.addEventListener("click", () => {
+              col.blocks = col.blocks || [];
+              col.blocks.push({
+                id: uid(),
+                type: "buttonList",
+                borderStyle: "solid",
+                borderWidth: 1,
+                borderColor: portfolioData.theme.border || "#ffffff",
+                items: [{ label: "Nuevo ítem", html: "Nuevo ítem", subtext: "", actionType: "url", target: "#" }]
+              });
+              saveToStorage();
+              renderBlocks();
+            });
+            addBar.appendChild(addListColBtn);
+
+            cell.appendChild(addBar);
+            colsGrid.appendChild(cell);
+          });
+
+          blockInner.appendChild(colsGrid);
+
+        } else if (block.type === "grid") {
+          const gridContainer = document.createElement("div");
+          gridContainer.className = "grid-block-masonry";
+          const activeCols = previewDevice === "mobile" ? (block.mobileCols || 2) : (block.cols || 3);
+          gridContainer.style.columnCount = activeCols;
+
+          const colSelect = document.createElement("select");
+          colSelect.className = "rich-select";
+          colSelect.title = previewDevice === "mobile" ? "Columnas en celular" : "Columnas en computadora";
+          const colChoices = previewDevice === "mobile" ? [1, 2, 3] : [2, 3, 4, 5];
+          colChoices.forEach(cNum => {
+            const o = document.createElement("option");
+            o.value = cNum;
+            o.textContent = cNum + (previewDevice === "mobile" ? " cols celu" : " cols");
+            if (activeCols === cNum) o.selected = true;
+            colSelect.appendChild(o);
+          });
+          colSelect.addEventListener("change", () => {
+            const val = parseInt(colSelect.value, 10);
+            if (previewDevice === "mobile") {
+              block.mobileCols = val;
+            } else {
+              block.cols = val;
+            }
+            gridContainer.style.columnCount = val;
+            saveToStorage();
+          });
+          rightCtrl.appendChild(colSelect);
+
+          appendBorderControls(rightCtrl, block, () => {
+            gridContainer.querySelectorAll("img").forEach(im => applyElementBorder(im, block));
+          });
+
+          rightCtrl.appendChild(dupBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-btn";
+          delBtn.textContent = "x";
+          delBtn.title = "Eliminar grilla completa";
+          delBtn.addEventListener("click", () => {
+            section.blocks.splice(index, 1);
+            saveToStorage();
+            renderBlocks();
+          });
+          rightCtrl.appendChild(delBtn);
+
+          controls.appendChild(leftCtrl);
+          controls.appendChild(rightCtrl);
+          blockInner.appendChild(controls);
+
+          (block.images || []).forEach((src, imgIdx) => {
+            const subItem = document.createElement("div");
+            subItem.className = "grid-sub-item";
+
+            const img = document.createElement("img");
+            img.src = src;
+            img.loading = "lazy";
+            applyElementBorder(img, block);
+            img.onerror = function() {
+              this.onerror = null;
+              this.src = getFallbackDriveUrl(src);
+            };
+            img.addEventListener("click", () => {
+              openLightbox(block.images, imgIdx, "");
+            });
+            subItem.appendChild(img);
+
+            const subCtrl = document.createElement("div");
+            subCtrl.className = "grid-sub-controls";
+
+            if (imgIdx > 0) {
+              const prevBtn = document.createElement("button");
+              prevBtn.className = "mini-btn";
+              prevBtn.textContent = "←";
+              prevBtn.title = "Mover antes";
+              prevBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const tmp = block.images[imgIdx - 1];
+                block.images[imgIdx - 1] = block.images[imgIdx];
+                block.images[imgIdx] = tmp;
+                saveToStorage();
+                renderBlocks();
+              });
+              subCtrl.appendChild(prevBtn);
+            }
+
+            if (imgIdx < block.images.length - 1) {
+              const nextBtn = document.createElement("button");
+              nextBtn.className = "mini-btn";
+              nextBtn.textContent = "→";
+              nextBtn.title = "Mover después";
+              nextBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const tmp = block.images[imgIdx + 1];
+                block.images[imgIdx + 1] = block.images[imgIdx];
+                block.images[imgIdx] = tmp;
+                saveToStorage();
+                renderBlocks();
+              });
+              subCtrl.appendChild(nextBtn);
+            }
+
+            const subCoverBtn = document.createElement("button");
+            subCoverBtn.className = "mini-btn" + (section.featuredImg === src ? " selected" : "");
+            subCoverBtn.textContent = "portada";
+            subCoverBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              section.featuredImg = src;
+              saveToStorage();
+              renderBlocks();
+            });
+            subCtrl.appendChild(subCoverBtn);
+
+            const subDelBtn = document.createElement("button");
+            subDelBtn.className = "mini-btn";
+            subDelBtn.textContent = "x";
+            subDelBtn.title = "Quitar foto de la grilla";
+            subDelBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              block.images.splice(imgIdx, 1);
+              saveToStorage();
+              renderBlocks();
+            });
+            subCtrl.appendChild(subDelBtn);
+
+            subItem.appendChild(subCtrl);
+            gridContainer.appendChild(subItem);
+          });
+
+          blockInner.appendChild(gridContainer);
+
+          const addMoreBar = document.createElement("div");
+          addMoreBar.className = "grid-add-more-bar";
+          const moreInput = document.createElement("input");
+          moreInput.type = "text";
+          moreInput.placeholder = "Pegar más links de Drive para sumar a esta grilla...";
+          const moreBtn = document.createElement("button");
+          moreBtn.className = "mini-btn";
+          moreBtn.textContent = "+ sumar a grilla";
+          moreBtn.addEventListener("click", () => {
+            const extraUrls = extractDriveUrls(moreInput.value);
+            if (extraUrls.length > 0) {
+              block.images.push(...extraUrls);
+              saveToStorage();
+              renderBlocks();
+            }
+          });
+          addMoreBar.appendChild(moreInput);
+          addMoreBar.appendChild(moreBtn);
+          blockInner.appendChild(addMoreBar);
+        }
+
+        // Tirador libre en esquina inferior derecha
+        const resizeHandle = document.createElement("div");
+        resizeHandle.className = "free-resize-handle";
+        resizeHandle.textContent = "◢";
+        resizeHandle.title = "Arrastrar para variar tamaño libremente";
+        resizeHandle.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const containerWidth = blocksContainerEl.clientWidth || 600;
+          const startX = e.clientX;
+          const startWidthPercent = getActiveWidth(block);
+
+          function onResizeMove(ev) {
+            const deltaPx = ev.clientX - startX;
+            const deltaPercent = (deltaPx / containerWidth) * 100;
+            const newWidth = Math.min(100, Math.max(20, Math.round(startWidthPercent + deltaPercent)));
+            if (previewDevice === "mobile") {
+              block.mobileWidth = newWidth;
+            } else {
+              block.width = newWidth;
+            }
+            slider.value = newWidth;
+            widthLabel.textContent = newWidth + "%";
+            applyBlockGeometry(blockEl, blockInner, block);
+          }
+
+          function onResizeUp() {
+            window.removeEventListener("pointermove", onResizeMove);
+            window.removeEventListener("pointerup", onResizeUp);
+            saveToStorage();
+          }
+
+          window.addEventListener("pointermove", onResizeMove);
+          window.addEventListener("pointerup", onResizeUp);
+        });
+
+        blockInner.appendChild(resizeHandle);
+        enableStickerDrag(blockInner);
+
+        blockEl.appendChild(blockInner);
+        blocksContainerEl.appendChild(blockEl);
+      });
+    }
+
+    function updateView() {
+      applyGlobalTheme();
+      renderCategories();
+      renderBlocks();
+      const section = getCurrentSection();
+      if (section) {
+        currentViewLabelEl.textContent = section.name;
+      }
+    }
+
+    homeBtn.addEventListener("mouseenter", () => {
+      const preview = getSectionPreviewImage(portfolioData.home);
+      if (preview) setFeaturedImage(preview);
+    });
+
+    homeBtn.addEventListener("click", () => {
+      activeSectionId = "home";
+      updateView();
+    });
+
+    toggleEditorBtn.addEventListener("click", () => {
+      editorOpen = !editorOpen;
+      appRoot.classList.toggle("editor-active", editorOpen);
+      toggleEditorBtn.classList.toggle("active-btn", editorOpen);
+      toggleEditorBtn.textContent = editorOpen ? "cerrar edición" : "+ editar bloques";
+      if (!editorOpen) {
+        quickAddBoxEl.classList.remove("open");
+        quickVideoBoxEl.classList.remove("open");
+        themeBoxEl.classList.remove("open");
+      }
+      renderBlocks();
+    });
+
+    document.getElementById("addColumnsBlockBtn").addEventListener("click", () => {
+      const section = getCurrentSection();
+      if (!section) return;
+      section.blocks.push({
+        id: uid(),
+        type: "columns",
+        width: 100,
+        mobileWidth: 100,
+        align: "flow",
+        template: "1fr 1fr 1fr",
+        gap: 12,
+        borderStyle: "none",
+        borderWidth: 1,
+        borderColor: portfolioData.theme.border || "#ffffff",
+        columns: [
+          { bgColor: "", useBg: false, borderStyle: "none", blocks: [] },
+          { bgColor: "", useBg: false, borderStyle: "none", blocks: [] },
+          { bgColor: "", useBg: false, borderStyle: "none", blocks: [] }
+        ]
+      });
+      saveToStorage();
+      renderBlocks();
+    });
+
+    addTextBlockBtn.addEventListener("click", () => {
+      const section = getCurrentSection();
+      if (!section) return;
+      section.blocks.push({
+        id: uid(),
+        type: "text",
+        width: 100,
+        mobileWidth: 100,
+        align: "flow",
+        borderStyle: "dashed",
+        borderWidth: 1,
+        borderColor: portfolioData.theme.border || "#111111",
+        html: "<h2>Título del bloque</h2><p>Escribí acá el texto...</p>"
+      });
+      saveToStorage();
+      renderBlocks();
+    });
+
+    addSpacerBlockBtn.addEventListener("click", () => {
+      const section = getCurrentSection();
+      if (!section) return;
+      section.blocks.push({
+        id: uid(),
+        type: "spacer",
+        width: 100,
+        mobileWidth: 100,
+        align: "flow",
+        height: 30,
+        borderStyle: "dashed",
+        borderWidth: 1,
+        borderColor: portfolioData.theme.border || "#111111"
+      });
+      saveToStorage();
+      renderBlocks();
+    });
+
+    toggleThemeBoxBtn.addEventListener("click", () => {
+      quickAddBoxEl.classList.remove("open");
+      quickVideoBoxEl.classList.remove("open");
+      themeBoxEl.classList.toggle("open");
+    });
+
+    togglePhotoAddBtn.addEventListener("click", () => {
+      quickVideoBoxEl.classList.remove("open");
+      themeBoxEl.classList.remove("open");
+      quickAddBoxEl.classList.toggle("open");
+    });
+
+    toggleVideoAddBtn.addEventListener("click", () => {
+      quickAddBoxEl.classList.remove("open");
+      themeBoxEl.classList.remove("open");
+      quickVideoBoxEl.classList.toggle("open");
+    });
+
+    insertPhotosBtn.addEventListener("click", () => {
+      const section = getCurrentSection();
+      if (!section) return;
+      const urls = extractDriveUrls(driveLinksInputEl.value);
+      const mode = insertModeSelectEl.value;
+      const chosenCols = parseInt(defaultGridColsEl.value, 10) || 3;
+      const chosenMobCols = parseInt(defaultMobileGridColsEl.value, 10) || 2;
+      const chosenWidth = parseInt(defaultPhotoWidthEl.value, 10) || 48;
+      const chosenBorder = defaultPhotoBorderEl.value || "dashed";
+
+      if (urls.length > 0) {
+        const useGrid = mode === "grid" || (mode === "auto" && urls.length > 1);
+
+        if (useGrid) {
+          section.blocks.push({
+            id: uid(),
+            type: "grid",
+            width: 100,
+            mobileWidth: 100,
+            align: "flow",
+            cols: chosenCols,
+            mobileCols: chosenMobCols,
+            borderStyle: chosenBorder,
+            borderWidth: 1,
+            borderColor: portfolioData.theme.border || "#111111",
+            images: urls
+          });
+        } else {
+          urls.forEach((url, idx) => {
+            section.blocks.push({
+              id: uid(),
+              type: "image",
+              width: chosenWidth,
+              mobileWidth: 100,
+              align: "flow",
+              borderStyle: chosenBorder,
+              borderWidth: 1,
+              borderColor: portfolioData.theme.border || "#111111",
+              x: 50 + idx * 30,
+              y: 50 + idx * 30,
+              src: url,
+              caption: ""
+            });
+          });
+        }
+
+        driveLinksInputEl.value = "";
+        quickAddBoxEl.classList.remove("open");
+        saveToStorage();
+        renderBlocks();
+      }
+    });
+
+    insertVideoBtn.addEventListener("click", () => {
+      const section = getCurrentSection();
+      if (!section) return;
+      const videoId = extractYoutubeId(youtubeLinkInputEl.value.trim());
+      if (!videoId) {
+        alert("No se pudo reconocer el link de YouTube. Pegá una URL válida.");
+        return;
+      }
+
+      section.blocks.push({
+        id: uid(),
+        type: "youtube",
+        width: parseInt(defaultVideoWidthEl.value, 10) || 66,
+        mobileWidth: 100,
+        align: "center",
+        aspectRatio: defaultVideoRatioEl.value || "16 / 9",
+        borderStyle: defaultVideoBorderEl.value || "dashed",
+        borderWidth: 1,
+        borderColor: portfolioData.theme.border || "#111111",
+        x: 60,
+        y: 60,
+        videoId: videoId,
+        caption: ""
+      });
+
+      youtubeLinkInputEl.value = "";
+      quickVideoBoxEl.classList.remove("open");
+      saveToStorage();
+      renderBlocks();
+    });
+
+    saveAllBtn.addEventListener("click", () => {
+      saveToStorage();
+      renderBlocks();
+      saveAllBtn.textContent = "guardado ✓";
+      setTimeout(() => { saveAllBtn.textContent = "guardar cambios"; }, 1200);
+    });
+
+    resetDataBtn.addEventListener("click", () => {
+      if (confirm("¿Restaurar los datos originales de la página?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        portfolioData = JSON.parse(JSON.stringify(INITIAL_DATA));
+        updateView();
+      }
+    });
+
+    // Exporta esta misma versión con editor incluido
+    exportEditHtmlBtn.addEventListener("click", () => {
+      const wasOpen = editorOpen;
+      const wasMobile = previewDevice === "mobile";
+      if (wasMobile) setDevicePreview("desktop");
+      if (wasOpen) {
+        editorOpen = false;
+        appRoot.classList.remove("editor-active");
+        quickAddBoxEl.classList.remove("open");
+        quickVideoBoxEl.classList.remove("open");
+        themeBoxEl.classList.remove("open");
+        renderBlocks();
+      }
+
+      const dataScript = document.getElementById("portfolio-data-script");
+      dataScript.textContent = "\n    const INITIAL_DATA = " + JSON.stringify(portfolioData, null, 6) + ";\n  ";
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "salumine-editor.html";
+      a.click();
+
+      if (wasOpen) {
+        editorOpen = true;
+        appRoot.classList.add("editor-active");
+        renderBlocks();
+      }
+      if (wasMobile) setDevicePreview("mobile");
+    });
+
+    // Exporta versión pública 100% limpia respetando ajustes móviles y globales
+    exportPublicHtmlBtn.addEventListener("click", () => {
+      const publicDataJson = JSON.stringify(portfolioData);
+      const t = portfolioData.theme || { bg: "#2f1e0e", text: "#ffffff", accent: "#feecd2", border: "#ffffff", font: "'Times New Roman', Times, serif" };
+      const publicHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salumine</title>
+  <link rel="icon" href="./favicon.ico?v=3">
+  <link rel="shortcut icon" href="./favicon.ico?v=3">
+  <style>
+    :root {
+      --bg-color: ${t.bg};
+      --text-color: ${t.text};
+      --accent-color: ${t.accent};
+      --border-color: ${t.border};
+      --font-main: ${t.font};
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-color); color: var(--text-color); font-family: var(--font-main); font-size: 13px; line-height: 1.45; }
+    .layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .sidebar { width: 100%; position: sticky; top: 0; height: auto; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.18); background: var(--bg-color); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .site-title { font-size: 15px; font-weight: normal; cursor: pointer; display: inline-block; padding: 2px 6px; }
+    .category-item { cursor: pointer; padding: 2px 6px; user-select: none; }
+    .site-title:hover, .category-item:hover { color: var(--accent-color); }
+
+    .cat-nav-group {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+    }
+    .subcat-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 170px;
+      background: var(--bg-color);
+      border: 1px dashed var(--border-color);
+      padding: 6px;
+      z-index: 40;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .cat-nav-group:hover .subcat-dropdown,
+    .cat-nav-group.has-active-child .subcat-dropdown,
+    .editor-active .cat-nav-group .subcat-dropdown {
+      display: flex;
+    }
+    .editor-active .cat-nav-group .subcat-dropdown {
+      position: static;
+      box-shadow: none;
+      margin-top: 4px;
+      margin-left: 10px;
+      padding: 4px;
+    }
+    .subcat-item {
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 12px;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .subcat-item:hover {
+      color: var(--accent-color);
+    }
+    .subcat-item.active {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      font-weight: bold;
+    }
+
+    .cat-nav-group { position: relative; display: inline-flex; flex-direction: column; }
+    .subcat-dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 6px; z-index: 40; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+    .cat-nav-group:hover .subcat-dropdown, .cat-nav-group.has-active-child .subcat-dropdown { display: flex; }
+    .subcat-item { cursor: pointer; padding: 2px 6px; font-size: 12px; user-select: none; white-space: nowrap; }
+    .subcat-item:hover { color: var(--accent-color); }
+    .subcat-item.active { color: var(--accent-color); text-decoration: underline; text-decoration-style: wavy; font-weight: bold; }
+    .site-title.active, .category-item.active { color: var(--accent-color); text-decoration: underline; text-decoration-style: wavy; font-weight: bold; }
+    .featured-box { display: none; }
+    .category-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+    .main { width: 100%; padding: 20px; position: relative; min-height: 100vh; }
+    .columns-block-grid { display: grid; width: 100%; }
+    .column-cell { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .custom-action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); text-decoration: none; font-family: inherit; font-size: 12px; cursor: pointer; transition: all 0.14s ease; }
+    .custom-action-btn:hover { background: var(--text-color) !important; color: var(--bg-color) !important; }
+    .btn-list-wrap { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .btn-list-entry { display: flex; flex-direction: column; gap: 4px; }
+    .btn-list-item-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); font-family: inherit; font-size: 12px; text-align: left; text-decoration: none; cursor: pointer; transition: all 0.14s ease; }
+    .btn-list-item-btn:hover { background: var(--text-color) !important; color: var(--bg-color) !important; }
+    .btn-list-subtext { font-size: 11px; opacity: 0.9; padding-left: 8px; line-height: 1.35; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
+    .blocks-container { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; position: relative; min-height: 75vh; }
+    .block-item { position: relative; max-width: 100%; }
+    .align-left { flex-basis: 100%; display: flex; justify-content: flex-start; }
+    .align-center { flex-basis: 100%; display: flex; justify-content: center; }
+    .align-right { flex-basis: 100%; display: flex; justify-content: flex-end; }
+    .block-inner { width: 100%; position: relative; }
+    .block-item.align-sticker { position: absolute; z-index: 10; margin: 0; }
+    .text-block-content { padding: 12px; line-height: 1.55; word-break: break-word; }
+    .text-block-content h1 { font-size: 20px; font-weight: bold; margin-bottom: 8px; line-height: 1.25; }
+    .text-block-content h2 { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+    .text-block-content h3 { font-size: 12px; font-weight: normal; margin-bottom: 6px; letter-spacing: 0.2px; }
+    .text-block-content p { margin-bottom: 8px; }
+    .text-block-content ul, .text-block-content ol { padding-left: 20px; margin-bottom: 8px; }
+    .text-block-content blockquote { border-left: 1px dashed var(--border-color); padding-left: 10px; margin: 8px 0; font-style: italic; }
+    .text-block-content a { color: var(--accent-color); text-decoration: underline; }
+    .spacer-block-inner { width: 100%; display: flex; align-items: center; justify-content: center; }
+    .spacer-line { width: 100%; height: 0; }
+    .image-block-figure img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+    .video-block-wrapper { width: 100%; position: relative; background: #000000; overflow: hidden; }
+    .video-block-wrapper iframe { width: 100%; height: 100%; display: block; border: 0; }
+    .image-caption { font-size: 11px; margin-top: 5px; opacity: 0.85; line-height: 1.35; }
+    .grid-block-masonry { column-gap: 12px; width: 100%; }
+    .grid-sub-item { break-inside: avoid; margin-bottom: 12px; }
+    .grid-sub-item img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(255, 255, 255, 0.96); z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 24px; user-select: none; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 82vw; max-height: 82vh; width: auto; height: auto; border: 1px dashed var(--border-color); }
+    .lightbox-caption { margin-top: 10px; font-size: 12px; max-width: 80vw; text-align: center; }
+    .lightbox-counter { position: fixed; top: 16px; left: 20px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 4px 8px; font-size: 12px; display: none; }
+    .lightbox-close { position: fixed; top: 16px; right: 20px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 4px 8px; cursor: pointer; font-size: 12px; }
+    .lightbox-nav { position: fixed; top: 50%; transform: translateY(-50%); background: var(--bg-color); border: 1px dashed var(--border-color); padding: 8px 12px; cursor: pointer; font-size: 14px; color: var(--text-color); z-index: 102; display: none; }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+    .lightbox-close:hover, .lightbox-nav:hover { color: var(--accent-color); border-color: var(--accent-color); }
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; position: static; height: auto; border-right: none; border-bottom: 1px dashed var(--border-color); }
+      .main { width: 100%; }
+      .blocks-container { gap: 10px; }
+      .block-item.mobile-hidden { display: none !important; }
+      .block-item.align-sticker { position: relative !important; left: auto !important; top: auto !important; flex-basis: 100%; display: flex; justify-content: center; width: 100% !important; }
+      .block-item.align-sticker .block-inner { width: var(--mob-w, 100%) !important; }
+      .block-item.align-flow { width: var(--mob-flow-w, 100%) !important; }
+      .block-item:not(.align-flow):not(.align-sticker) .block-inner { width: var(--mob-w, 100%) !important; }
+      .columns-block-grid { grid-template-columns: 1fr !important; }
+      .grid-block-masonry { column-count: var(--mob-cols, 2) !important; }
+      .lightbox img { max-width: 92vw; max-height: 75vh; }
+      .lightbox-nav { top: auto; bottom: 20px; transform: none; padding: 6px 14px; }
+      .lightbox-prev { left: 25%; }
+      .lightbox-next { right: 25%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="site-title active" id="homeBtn">Salumine</div>
+      <div class="featured-box"><img id="featuredImg" src="" alt="Vista previa"></div>
+      <ul class="category-list" id="categoryList"></ul>
+    </aside>
+    <main class="main">
+      <div class="blocks-container" id="blocksContainer"></div>
+    </main>
+  </div>
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-counter" id="lightboxCounter"></span>
+    <button class="lightbox-close" id="lightboxClose">cerrar [esc]</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev">←</button>
+    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext">→</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  
+  <script>
+    const DATA = ${publicDataJson};
+    let activeSectionId = "home";
+    let lbGallery = [];
+    let lbIndex = 0;
+    let touchStartX = 0;
+
+    const categoryListEl = document.getElementById("categoryList");
+    const blocksContainerEl = document.getElementById("blocksContainer");
+    const featuredImgEl = document.getElementById("featuredImg");
+    const homeBtn = document.getElementById("homeBtn");
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxImgEl = document.getElementById("lightboxImg");
+    const lightboxCaptionEl = document.getElementById("lightboxCaption");
+    const lightboxCounterEl = document.getElementById("lightboxCounter");
+    const lightboxPrevEl = document.getElementById("lightboxPrev");
+    const lightboxNextEl = document.getElementById("lightboxNext");
+
+    function getFallbackDriveUrl(url) {
+      const m = url.match(/\\/d\\/([a-zA-Z0-9_-]+)/);
+      return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1600" : url;
+    }
+    function openLb(imgs, idx, cap) {
+      lbGallery = imgs;
+      lbIndex = idx;
+      updateLb(cap);
+      lightboxEl.classList.add("open");
+    }
+    function updateLb(cap) {
+      const src = lbGallery[lbIndex];
+      lightboxImgEl.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+      lightboxImgEl.src = src;
+      lightboxCaptionEl.textContent = cap || "";
+      if (lbGallery.length > 1) {
+        lightboxPrevEl.style.display = "block";
+        lightboxNextEl.style.display = "block";
+        lightboxCounterEl.style.display = "block";
+        lightboxCounterEl.textContent = (lbIndex + 1) + " / " + lbGallery.length;
+      } else {
+        lightboxPrevEl.style.display = "none";
+        lightboxNextEl.style.display = "none";
+        lightboxCounterEl.style.display = "none";
+      }
+    }
+    function stepLb(d) {
+      if (lbGallery.length <= 1) return;
+      lbIndex = (lbIndex + d + lbGallery.length) % lbGallery.length;
+      updateLb("");
+    }
+    lightboxPrevEl.addEventListener("click", e => { e.stopPropagation(); stepLb(-1); });
+    lightboxNextEl.addEventListener("click", e => { e.stopPropagation(); stepLb(1); });
+    lightboxEl.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    lightboxEl.addEventListener("touchend", e => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 40) stepLb(diff > 0 ? 1 : -1);
+    }, { passive: true });
+
+    function getSectionPreviewImage(sec) {
+      if (sec.featuredImg) return sec.featuredImg;
+      const imgB = sec.blocks.find(b => b.type === "image" && b.src);
+      if (imgB) return imgB.src;
+      const gridB = sec.blocks.find(b => b.type === "grid" && b.images && b.images.length);
+      if (gridB) return gridB.images[0];
+      const vidB = sec.blocks.find(b => b.type === "youtube" && b.videoId);
+      if (vidB) return "https://img.youtube.com/vi/" + vidB.videoId + "/hqdefault.jpg";
+      return DATA.home.featuredImg || "";
+    }
+    function setFeatured(src) {
+      if (!src) return;
+      featuredImgEl.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+      featuredImgEl.src = src;
+    }
+    function applyBorder(el, b) {
+      const st = b.borderStyle !== undefined ? b.borderStyle : "dashed";
+      el.style.border = st === "none" ? "none" : (b.borderWidth || 1) + "px " + st + " " + (b.borderColor || "#111111");
+      el.style.borderRadius = b.borderRadius || "0px";
+    }
+    function render() {
+      categoryListEl.innerHTML = "";
+      const topCats = DATA.categories.filter(c => !c.parentId);
+      topCats.forEach(cat => {
+        const subCats = DATA.categories.filter(c => c.parentId === cat.id);
+        const hasActiveChild = subCats.some(sc => sc.id === activeSectionId);
+        const groupLi = document.createElement("li");
+        groupLi.className = "cat-nav-group" + (hasActiveChild ? " has-active-child" : "");
+
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "category-item" + (activeSectionId === cat.id ? " active" : "");
+        rowDiv.textContent = cat.name + (subCats.length > 0 ? " ▾" : "");
+        rowDiv.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(cat)));
+        rowDiv.addEventListener("click", () => { activeSectionId = cat.id; render(); });
+        groupLi.appendChild(rowDiv);
+
+        if (subCats.length > 0) {
+          const dropDiv = document.createElement("div");
+          dropDiv.className = "subcat-dropdown";
+          subCats.forEach(sc => {
+            const scDiv = document.createElement("div");
+            scDiv.className = "subcat-item" + (activeSectionId === sc.id ? " active" : "");
+            scDiv.textContent = "↳ " + sc.name;
+            scDiv.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(sc)));
+            scDiv.addEventListener("click", e => { e.stopPropagation(); activeSectionId = sc.id; render(); });
+            dropDiv.appendChild(scDiv);
+          });
+          groupLi.appendChild(dropDiv);
+        }
+
+        categoryListEl.appendChild(groupLi);
+      });
+      homeBtn.className = "site-title" + (activeSectionId === "home" ? " active" : "");
+      const sec = activeSectionId === "home" ? DATA.home : DATA.categories.find(c => c.id === activeSectionId);
+      if (!sec) return;
+      setFeatured(getSectionPreviewImage(sec));
+      blocksContainerEl.innerHTML = "";
+      sec.blocks.forEach(b => {
+        const w = b.width || 100;
+        const mw = b.mobileWidth !== undefined ? b.mobileWidth : 100;
+        const align = b.align || "flow";
+        const bEl = document.createElement("div");
+        bEl.className = "block-item align-" + align + (b.hideMobile ? " mobile-hidden" : "");
+        bEl.style.setProperty("--mob-w", mw + "%");
+        bEl.style.setProperty("--mob-flow-w", mw >= 98 ? "100%" : "calc(" + mw + "% - 6px)");
+
+        const bIn = document.createElement("div");
+        bIn.className = "block-inner";
+        if (align === "sticker") {
+          bEl.style.width = w + "%";
+          bEl.style.left = (b.x || 40) + "px";
+          bEl.style.top = (b.y || 40) + "px";
+        } else if (align === "flow") {
+          bEl.style.width = w >= 98 ? "100%" : "calc(" + w + "% - 8px)";
+        } else {
+          bIn.style.width = w + "%";
+        }
+        if (b.type === "text") {
+          const d = document.createElement("div");
+          d.className = "text-block-content";
+          d.innerHTML = b.html || "";
+          applyBorder(d, b);
+          bIn.appendChild(d);
+        } else if (b.type === "spacer") {
+          const sp = document.createElement("div");
+          sp.className = "spacer-block-inner";
+          sp.style.height = (b.height || 30) + "px";
+          const ln = document.createElement("div");
+          ln.className = "spacer-line";
+          const st = b.borderStyle !== undefined ? b.borderStyle : "dashed";
+          ln.style.borderTop = st === "none" ? "none" : (b.borderWidth || 1) + "px " + st + " " + (b.borderColor || "#111111");
+          sp.appendChild(ln);
+          bIn.appendChild(sp);
+        } else if (b.type === "image") {
+          const fig = document.createElement("div");
+          fig.className = "image-block-figure";
+          const img = document.createElement("img");
+          img.src = b.src;
+          img.loading = "lazy";
+          applyBorder(img, b);
+          img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(b.src); };
+          img.addEventListener("click", () => openLb([b.src], 0, b.caption || ""));
+          fig.appendChild(img);
+          if (b.caption) {
+            const c = document.createElement("div");
+            c.className = "image-caption";
+            c.textContent = b.caption;
+            fig.appendChild(c);
+          }
+          bIn.appendChild(fig);
+        } else if (b.type === "youtube") {
+          const vw = document.createElement("div");
+          vw.className = "video-block-wrapper";
+          vw.style.aspectRatio = b.aspectRatio || "16 / 9";
+          applyBorder(vw, b);
+          const ifr = document.createElement("iframe");
+          ifr.src = "https://www.youtube.com/embed/" + b.videoId;
+          ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          ifr.allowFullscreen = true;
+          vw.appendChild(ifr);
+          bIn.appendChild(vw);
+          if (b.caption) {
+            const c = document.createElement("div");
+            c.className = "image-caption";
+            c.textContent = b.caption;
+            bIn.appendChild(c);
+          }
+        } else if (b.type === "columns") {
+          const cg = document.createElement("div");
+          cg.className = "columns-block-grid";
+          cg.style.gridTemplateColumns = b.template || "1fr 1fr 1fr";
+          cg.style.gap = (b.gap || 12) + "px";
+          applyBorder(cg, b);
+          const colCount = (b.template || "1fr 1fr 1fr").split(" ").length;
+          (b.columns || []).slice(0, colCount).forEach(col => {
+            const cell = document.createElement("div");
+            cell.className = "column-cell";
+            if (col.useBg && col.bgColor) cell.style.background = col.bgColor;
+            applyBorder(cell, col);
+            (col.blocks || []).forEach(sub => {
+              if (sub.type === "image") {
+                const fig = document.createElement("div"); fig.className = "image-block-figure";
+                const img = document.createElement("img"); img.src = sub.src; img.loading = "lazy"; applyBorder(img, sub);
+                img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(sub.src); };
+                img.addEventListener("click", () => openLb([sub.src], 0, sub.caption || ""));
+                fig.appendChild(img); cell.appendChild(fig);
+              } else if (sub.type === "text") {
+                const d = document.createElement("div"); d.className = "text-block-content"; d.innerHTML = sub.html || ""; applyBorder(d, sub); cell.appendChild(d);
+              } else if (sub.type === "button") {
+                const btn = document.createElement(sub.actionType === "url" ? "a" : "button");
+                btn.className = "custom-action-btn"; applyBorder(btn, sub);
+                if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                if (sub.textColor) btn.style.color = sub.textColor;
+                btn.textContent = sub.label || "botón";
+                if (sub.actionType === "url") { btn.href = sub.target || "#"; btn.target = "_blank"; btn.rel = "noopener"; }
+                else { btn.type = "button"; btn.addEventListener("click", () => { if (sub.target && (sub.target === "home" || DATA.categories.some(c => c.id === sub.target))) { activeSectionId = sub.target; render(); } }); }
+                cell.appendChild(btn);
+              } else if (sub.type === "buttonList") {
+                const wrap = document.createElement("div"); wrap.className = "btn-list-wrap";
+                (sub.items || []).forEach(it => {
+                  const entry = document.createElement("div"); entry.className = "btn-list-entry";
+                  const isUrl = it.actionType === "url";
+                  const btn = document.createElement(isUrl ? "a" : "button");
+                  btn.className = "btn-list-item-btn"; applyBorder(btn, sub);
+                  if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                  if (sub.textColor) btn.style.color = sub.textColor;
+                  btn.innerHTML = (it.bullet || sub.bullet || "") + (it.html || it.label || "ítem");
+                  if (isUrl) { btn.href = it.target || "#"; btn.target = "_blank"; btn.rel = "noopener"; }
+                  else { btn.type = "button"; btn.addEventListener("click", () => { if (it.target && (it.target === "home" || DATA.categories.some(c => c.id === it.target))) { activeSectionId = it.target; render(); } }); }
+                  entry.appendChild(btn);
+                  if (it.subHtml || it.subtext) { const sd = document.createElement("div"); sd.className = "btn-list-subtext"; sd.innerHTML = it.subHtml || it.subtext; entry.appendChild(sd); }
+                  wrap.appendChild(entry);
+                });
+                cell.appendChild(wrap);
+              }
+            });
+            cg.appendChild(cell);
+          });
+          bIn.appendChild(cg);
+        } else if (b.type === "grid") {
+          const gc = document.createElement("div");
+          gc.className = "grid-block-masonry";
+          gc.style.columnCount = b.cols || 3;
+          gc.style.setProperty("--mob-cols", b.mobileCols || 2);
+          (b.images || []).forEach((src, i) => {
+            const sub = document.createElement("div");
+            sub.className = "grid-sub-item";
+            const img = document.createElement("img");
+            img.src = src;
+            img.loading = "lazy";
+            applyBorder(img, b);
+            img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+            img.addEventListener("click", () => openLb(b.images, i, ""));
+            sub.appendChild(img);
+            gc.appendChild(sub);
+          });
+          bIn.appendChild(gc);
+        }
+        bEl.appendChild(bIn);
+        blocksContainerEl.appendChild(bEl);
+      });
+    }
+    homeBtn.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(DATA.home)));
+    homeBtn.addEventListener("click", () => { activeSectionId = "home"; render(); });
+    document.getElementById("lightboxClose").addEventListener("click", () => lightboxEl.classList.remove("open"));
+    lightboxEl.addEventListener("click", e => { if (e.target === lightboxEl) lightboxEl.classList.remove("open"); });
+    document.addEventListener("keydown", e => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") lightboxEl.classList.remove("open");
+      if (e.key === "ArrowLeft") stepLb(-1);
+      if (e.key === "ArrowRight") stepLb(1);
+    });
+    render();
+
+    <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([publicHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+    });
+
+    lightboxCloseEl.addEventListener("click", () => lightboxEl.classList.remove("open"));
+    lightboxEl.addEventListener("click", (e) => {
+      if (e.target === lightboxEl) lightboxEl.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") lightboxEl.classList.remove("open");
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    updateView();
+
+    </script>
+</body>
+</html>
