@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salumine</title>
+  <link rel="icon" href="./favicon.ico?v=3">
+  <link rel="shortcut icon" href="./favicon.ico?v=3">
+  <style>
+    :root {
+      --bg-color: #363330;
+      --text-color: #ffffff;
+      --accent-color: #ffc7d8;
+      --border-color: #363636;
+      --font-main: 'Times New Roman', Times, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-color); color: var(--text-color); font-family: var(--font-main); font-size: 13px; line-height: 1.45; }
+    .layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .sidebar { width: 100%; position: sticky; top: 0; height: auto; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.18); background: var(--bg-color); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .site-title { font-size: 15px; font-weight: normal; cursor: pointer; display: inline-block; padding: 2px 6px; }
+    .category-item { cursor: pointer; padding: 2px 6px; user-select: none; }
+    .site-title:hover, .category-item:hover { color: var(--accent-color); }
+
+    .cat-nav-group { position: relative; display: inline-flex; flex-direction: column; }
+    .subcat-dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 6px; z-index: 40; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+    .cat-nav-group.open .subcat-dropdown { display: flex; }
+    .cat-nav-group.has-active-child > .category-item { color: var(--accent-color); }
+    .subcat-item { cursor: pointer; padding: 2px 6px; font-size: 12px; user-select: none; white-space: nowrap; }
+    .subcat-item:hover { color: var(--accent-color); }
+    .subcat-item.active { color: var(--accent-color); text-decoration: underline; text-decoration-style: wavy; font-weight: bold; }
+    .site-title.active, .category-item.active { color: var(--accent-color); text-decoration: underline; text-decoration-style: wavy; font-weight: bold; }
+    .featured-box { display: none; }
+    .category-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+    .main { width: 100%; padding: 20px; position: relative; min-height: 100vh; }
+    .columns-block-grid { display: grid; width: 100%; }
+    .column-cell { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .custom-action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); text-decoration: none; font-family: inherit; font-size: 12px; cursor: pointer; transition: all 0.14s ease; }
+    .custom-action-btn:hover { background: var(--text-color) !important; color: var(--bg-color) !important; }
+    .btn-list-wrap { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .btn-list-entry { display: flex; flex-direction: column; gap: 4px; }
+    .btn-list-item-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); font-family: inherit; font-size: 12px; text-align: left; text-decoration: none; cursor: pointer; transition: all 0.14s ease; }
+    .btn-list-item-btn:hover { background: var(--text-color) !important; color: var(--bg-color) !important; }
+    .btn-list-subtext { font-size: 11px; opacity: 0.9; padding-left: 8px; line-height: 1.35; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
+    .blocks-container { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; position: relative; min-height: 75vh; }
+    .block-item { position: relative; max-width: 100%; }
+    .align-left { flex-basis: 100%; display: flex; justify-content: flex-start; }
+    .align-center { flex-basis: 100%; display: flex; justify-content: center; }
+    .align-right { flex-basis: 100%; display: flex; justify-content: flex-end; }
+    .block-inner { width: 100%; position: relative; }
+    .block-item.align-sticker { position: absolute; z-index: 10; margin: 0; }
+    .text-block-content { padding: 12px; line-height: 1.55; word-break: break-word; }
+    .text-block-content h1 { font-size: 20px; font-weight: bold; margin-bottom: 8px; line-height: 1.25; }
+    .text-block-content h2 { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+    .text-block-content h3 { font-size: 12px; font-weight: normal; margin-bottom: 6px; letter-spacing: 0.2px; }
+    .text-block-content p { margin-bottom: 8px; }
+    .text-block-content ul, .text-block-content ol { padding-left: 20px; margin-bottom: 8px; }
+    .text-block-content blockquote { border-left: 1px dashed var(--border-color); padding-left: 10px; margin: 8px 0; font-style: italic; }
+    .text-block-content a { color: var(--accent-color); text-decoration: underline; }
+    .spacer-block-inner { width: 100%; display: flex; align-items: center; justify-content: center; }
+    .spacer-line { width: 100%; height: 0; }
+    .image-block-figure img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+    .video-block-wrapper { width: 100%; position: relative; background: #000000; overflow: hidden; }
+    .video-block-wrapper iframe { width: 100%; height: 100%; display: block; border: 0; }
+    .image-caption { font-size: 11px; margin-top: 5px; opacity: 0.85; line-height: 1.35; }
+    .grid-block-masonry { column-gap: 12px; width: 100%; }
+    .grid-sub-item { break-inside: avoid; margin-bottom: 12px; }
+    .grid-sub-item img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(255, 255, 255, 0.96); z-index: 100; align-items: center; justify-content: center; flex-direction: column; padding: 24px; user-select: none; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 82vw; max-height: 82vh; width: auto; height: auto; border: 1px dashed var(--border-color); }
+    .lightbox-caption { margin-top: 10px; font-size: 12px; max-width: 80vw; text-align: center; }
+    .lightbox-counter { position: fixed; top: 16px; left: 20px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 4px 8px; font-size: 12px; display: none; }
+    .lightbox-close { position: fixed; top: 16px; right: 20px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 4px 8px; cursor: pointer; font-size: 12px; }
+    .lightbox-nav { position: fixed; top: 50%; transform: translateY(-50%); background: var(--bg-color); border: 1px dashed var(--border-color); padding: 8px 12px; cursor: pointer; font-size: 14px; color: var(--text-color); z-index: 102; display: none; }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+    .lightbox-close:hover, .lightbox-nav:hover { color: var(--accent-color); border-color: var(--accent-color); }
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; position: static; height: auto; border-right: none; border-bottom: 1px dashed var(--border-color); }
+      .main { width: 100%; }
+      .blocks-container { gap: 10px; }
+      .block-item.mobile-hidden, .grid-sub-item.mobile-hidden { display: none !important; }
+      .block-item.align-sticker { position: relative !important; left: auto !important; top: auto !important; flex-basis: 100%; display: flex; justify-content: center; width: 100% !important; }
+      .block-item.align-sticker .block-inner { width: var(--mob-w, 100%) !important; }
+      .block-item.align-flow { width: var(--mob-flow-w, 100%) !important; }
+      .block-item:not(.align-flow):not(.align-sticker) .block-inner { width: var(--mob-w, 100%) !important; }
+      .columns-block-grid { grid-template-columns: 1fr !important; }
+      .grid-block-masonry { column-count: var(--mob-cols, 2) !important; }
+      .video-block-wrapper { border-width: min(var(--b-img-w, 20px), 16px) !important; border-image-width: min(var(--b-img-w, 20px), 16px) !important; }
+      .lightbox img { max-width: 92vw; max-height: 75vh; }
+      .lightbox-nav { top: auto; bottom: 20px; transform: none; padding: 6px 14px; }
+      .lightbox-prev { left: 25%; }
+      .lightbox-next { right: 25%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="site-title active" id="homeBtn">Salumine</div>
+      <div class="featured-box"><img id="featuredImg" src="" alt="Vista previa"></div>
+      <ul class="category-list" id="categoryList"></ul>
+    </aside>
+    <main class="main">
+      <div class="blocks-container" id="blocksContainer"></div>
+    </main>
+  </div>
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-counter" id="lightboxCounter"></span>
+    <button class="lightbox-close" id="lightboxClose">cerrar [esc]</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev">←</button>
+    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext">→</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  
+  <script>
+    const DATA = {"siteTitle":"Salumine","theme":{"bg":"#363330","text":"#ffffff","accent":"#ffc7d8","border":"#363636","font":"'Times New Roman', Times, serif","blockGap":0,"hideSidebar":false,"navPosition":"top","navSize":28,"catFontSize":13,"catListStyle":"pills","catActiveStyle":"underline","showFeatured":false,"featuredPlace":"below-title","featuredAlign":"left","featuredSize":100,"featuredRatio":"auto","featuredBorder":"none","rainbowColors":["#ff0000","#ff7f00","#ffff00","#00ff00","#00ffff","#0000ff","#ff00ff"],"rainbowText":"#111111","cursorMode":"default","cursorUrl":"","faviconMode":"custom","faviconUrl":"","mobNavPos":"top","mobCatLayout":"wrap","mobCatSize":11,"mobShowFeatured":false,"mobStickersFree":false,"mobBlockGap":0,"mobPadding":12,"bgMode":"color","bgImageUrl":"","bgTileSize":0,"sidebarTransparent":false,"uiBorderStyle":"none","showSectionTitle":false},"globalFeaturedImages":[],"sidebarWidgets":[],"home":{"name":"inicio","featuredImg":"https://lh3.googleusercontent.com/d/1dWooI_ccmm6xoImqyE9g-T9g5P8JnCxH","featuredImages":["https://lh3.googleusercontent.com/d/163POpGJAPbVi_wSj73_9qxyAbaBUWHkY"],"blocks":[{"id":"b-3lzfio0","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":3,"mobileCols":1,"borderStyle":"image","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1dhtWyYOfxHYltGvyPFBv2S5CMakEzJ90","https://lh3.googleusercontent.com/d/1dWooI_ccmm6xoImqyE9g-T9g5P8JnCxH","https://lh3.googleusercontent.com/d/1Jkkosi01isMlO_B5oJ3fU8L_-NNLwNSK"],"hideMobile":false,"hiddenMobileImages":["https://lh3.googleusercontent.com/d/1Jkkosi01isMlO_B5oJ3fU8L_-NNLwNSK","https://lh3.googleusercontent.com/d/1dhtWyYOfxHYltGvyPFBv2S5CMakEzJ90"],"imageBlendModes":{},"borderImageWidth":48,"borderImageSlice":"20%","borderImageRepeat":"round","borderImageUrl":"https://lh3.googleusercontent.com/d/1Y7IWaljNQ4aOW5-kciRoCiSQ9EFpqjM4"}]},"categories":[{"id":"cat-1795971144383","name":",* acerca de:","featuredImg":"","blocks":[{"id":"b-2dev8gf","type":"grid","width":48,"mobileWidth":100,"align":"left","cols":3,"mobileCols":3,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1RrC95Usi4qmcbFotGG9w3VXHl8DP7uWy"],"hiddenMobileImages":[],"imageBlendModes":{}},{"id":"b-2nkxxkl","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2><br></h2><p>Soy un artista multifacético, mi creatividad dialoga con lo que me motiva e impulsa en el preciso momento en el que me encuentro. Mis manos, mi cuerpo y los elementos físicos que me rodean son capaces de sostener un imaginario que pende de los sueños, la fantasía y la pasión.&nbsp;</p><p>Me gusta experimentar con las posibilidades de mi cuerpo y permito su mutabilidad con el crecimiento y el correr del tiempo; clave para estos tiempos de cristal y virtud que evita que el arte se muera en mi.</p><p>Desde siempre bailo, improviso y practico el movimiento; en 2015 comencé a estudiar diferentes técnicas de Danza Moderna, Danzas Afrodescendientes y Danzas Orientales.&nbsp;</p><p><br></p><p>Soy oriundo de Santa Fe y, desde mi llegada a CABA, me encontré en un proceso de redescubrir mi identidad y expresión, la no-binariedad y la gran ciudad me explotó en la cara. Comencé a experimentar e indagar en la moda dando puertas al proyecto<a href=\"https://www.instagram.com/la_besito_moda/\"> La Besito Moda</a> en 2023; inicialmente fue una feria y rental de ropa vintage. Trabajar me hizo adquirir herramientas de producción, fotografía y estilismos que hoy, <a href=\"https://www.instagram.com/la_besito_moda/\">La Besito</a>, ofrece como servicios de moda.</p><p><br></p><p>Me dedico a las artes escénicas y audiovisuales, he participado en diferentes obras como intérprete* y en 2025 nació <a href=\"https://www.instagram.com/revueltoconjuntivo/\">Revuelto Conjuntivo</a>, grupalidad que indaga en la (no) performatividad de lxs cuerpxs y los objetos. Hicimos una residencia de creación en Nos en Vera y fue mi primera vez creando escena. El colectivo funciona como masa madre y en 2026 creé e interpreté una pieza escenica: “un alfiler en la panza” y algunos auto_video_danza.</p><p><br></p><p>*obras: Pieles Industriales (2022), Ejercicio de Disección (2024), Itinerario Errante (2025), Un Baile (2026), Re-Comunicaciones (2026).</p><p><br></p><p>Actualmente me dedico al modelo vivo o de arte. Práctica que se me apareció como oportunidad para conglomerar todos mis intereses y saberes. Mis tareas van desde la fotografía, la escenografía, iluminación, vestuario, maquillaje, expresión corporal, entre otras.</p><p><br></p><p><br></p><p><br></p>"},{"id":"b-3wam4ni","type":"image","width":20,"mobileWidth":20,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#000000","x":622,"y":751,"src":"https://lh3.googleusercontent.com/d/1Z7ntB7ix4GH8E9pYLEfDf_UXhZI47BvE","caption":""},{"id":"b-efbtdor","type":"image","width":20,"mobileWidth":20,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#000000","x":436,"y":704,"src":"https://lh3.googleusercontent.com/d/1Z7ntB7ix4GH8E9pYLEfDf_UXhZI47BvE","caption":""},{"id":"b-3gy0nfo","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"dashed","borderWidth":1,"borderColor":"#000000","html":"<div style=\"text-align: right;\"><a href=\"https://www.instagram.com/___salumine/\">https://www.instagram.com/___salumine/</a></div>"}]},{"id":"cat-1795704033320","parentId":null,"hiddenInNav":false,"name":"PERFORMANCE - DANZA","featuredImg":"","featuredImages":[],"blocks":[]},{"id":"cat-1795966045911","name":"MODELO VIVO","featuredImg":"","featuredImages":[],"blocks":[]},{"id":"cat-1795966117365","name":"FOTOGRAFÍA Y ESTILISMOS","featuredImg":"","featuredImages":[],"blocks":[]},{"id":"cat-1795969222825","parentId":"cat-1795704033320","name":"Pieles Industriales","featuredImg":"","blocks":[{"id":"b-ri6gwv0","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Pieles Industriales&nbsp;</h2><blockquote><span style=\"font-weight: normal;\"><span style=\"font-size: 13px;\">Obra presentada en 2022 en Apagar la Máquina. Dirección por Lucia Bertotti y Constanza Miró</span></span></blockquote><p>Sinopsis: Una piel se sensible al tacto, una piel tensa al impacto. El cuerpx que no termina hasta que viene otrx. Puedo romperme, caer, desarmarme, presionarte, agarrarme a vos o tal vez no quiero que me toques.</p><p><br></p>"},{"id":"b-f1ez3xe","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":3,"mobileCols":2,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1fr3sCYvjTx91qwo-p0QxhKtW-xCH1UVT","https://lh3.googleusercontent.com/d/1PNg2bdqgkzvzd1MC-rMOLvxTQMZ30m7I","https://lh3.googleusercontent.com/d/1cm08RQvgDLCQBWjKGgFbgD5OBxSCLHQL","https://lh3.googleusercontent.com/d/1dF2IMAVjY_yZoCVhQErUDRxkkyUpo95J","https://lh3.googleusercontent.com/d/15U0mcj_2HthYV0dP5M44MXrIUf9PXOvQ","https://lh3.googleusercontent.com/d/15arsTF0CtWIch2s9vzMSu7cNZbLj9mZc"]}]},{"id":"cat-1795969237827","parentId":"cat-1795704033320","name":"Que haya insistencia","featuredImg":"","blocks":[{"id":"b-4yrs8o0","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Que haya insistencia&nbsp;</h2><blockquote>Obra presentada en 2024 en el Centro cultural Conti en el marco de los 10 años de la compañia UNA Constante.</blockquote>"},{"id":"b-y548cd2","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/12f-70ODfWXKyYp_yge33F5tJCEIq-zMA","https://lh3.googleusercontent.com/d/1YCuk0QMI0q9OAH4pIlV9Q-A2JIJ7ghnW"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969250484","parentId":"cat-1795704033320","name":"Ejercicio de disección","featuredImg":"","blocks":[{"id":"b-gig808r","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Ejercicio de disección&nbsp;</h2><blockquote>Obra presentada en 2024 en Fundación Cazadores. Dirigida por Belen Coluccio y Cynthia de Levie</blockquote><p>Sinopsis: una serie de pruebas para desmantelar la organizacion del cuerpo y ensayar formas de abrirlo, sostenerlo o invertirlo, como una tarea compartida. el punto de partida son las imágenes del teatro anatómico, un espectáculo científico que se realizó durante el siglo XVI, y posteriormente, en europa. frente a una gran audiencia de público, un anatomista descorría la piel y mostraba, por primera vez, el interior del cuerpo humano. este ejercicio busca reponer la experiencia del teatro anatómico en el presente, intentando activar ideas y sensaciones de (y en el) interior del cuerpo para llevarlas afuera.</p><p><br></p>"},{"id":"b-vdqskbt","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1cVWczUnK7DHjXV91vMMdV-Q1YZj5qx3y","https://lh3.googleusercontent.com/d/1-xcvBmJ478cIcVZnFU44FRUVH9HO-wXW","https://lh3.googleusercontent.com/d/1uN_JCZEtLD4ZtTANsalvU880ZX4qFjun","https://lh3.googleusercontent.com/d/10Zb7cmDpmS_tJpEjg-GPYyO7-7FSNQ4L"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969262080","parentId":"cat-1795704033320","name":"Itinerario Errante o El mundo de las errancias","featuredImg":"","blocks":[{"id":"b-oypyroz","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Itinerario Errante o El mundo de las errancias&nbsp;</h2><blockquote>Obra presentada en 2025 en Nos en Vera. Creación colectiva por Revuelto Conjuntivo*</blockquote><p><font color=\"#ff1493\"><i>* revuelto conjuntivo</i> </font>es un grupo con fines investigativos que articula métodos de creación con prácticas móviles-maleables entre performance, escritura, danza, baile y dibujo. Esta configuración como de-generadora de sentido que compone deformaciones semejantes a un ejercicio redundante, una receta, una desdanza, un principio de final.&nbsp;</p><p>El revuelto se origina en el año 2024 y está conformado por aris chicco, julieta yos, saluminé y lila tim.</p>"},{"id":"b-gem787j","type":"youtube","width":66,"mobileWidth":100,"align":"center","aspectRatio":"16 / 9","borderStyle":"dotted","borderWidth":5,"borderColor":"#ffffff","x":60,"y":60,"videoId":"PqXbWuRRP1Y","caption":""},{"id":"b-gjyskyl","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1wNCtoHeTUWkiWbEYJHvyvaZ7jlgRHBex","https://lh3.googleusercontent.com/d/1yMIELCCK3_ZgI3ygAJyEOPec9V8H9do0"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969273392","parentId":"cat-1795704033320","name":"Lentos particulares","featuredImg":"","blocks":[{"id":"b-tsekkwc","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Lentos particulares</h2><blockquote>Proyecto performatico en investigacion por Julieta Yos y Saluminé. Parte de Revuelto Conjuntivo.</blockquote>"},{"id":"b-l309lby","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1SRg_q4TcgQX8ZuwCjmbiGz1hnOZdpTNg","https://lh3.googleusercontent.com/d/1zdqmW6dNdcgI8EA9AD1efCA1--0EK1YY","https://lh3.googleusercontent.com/d/1QcOPMuIj3bmbSsbi1tDEn1SHEM-MMjzI","https://lh3.googleusercontent.com/d/1R7BpWKReTAVG67SMuCslZh72Hhyfds-p"]}]},{"id":"cat-1795969282267","parentId":"cat-1795704033320","name":"Un Baile","featuredImg":"","blocks":[{"id":"b-kb3q3jm","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Un Baile</h2><blockquote>Obra de cuarteto presentada en 2026 en Centro Cultural Sábato. Dirigida por Lucía Bertotti.</blockquote><p>Sinopsis: gira el vaso, gira el cuerpo, se prende la caravana.</p><p>un baile donde cada centímetro recorrido, cada pisada, cada conjunto de movimientos tiene a las caderas como protagonistas, y al encuentro como coprotagonista.&nbsp;</p><p>la obra desarma y observa desde cerca al cuarteto cordobés, lo trae a escena, y lejos de la tierra que lo vio nacer, evoca su pasión y alegría.</p><p><br></p>"},{"id":"b-u7h4xmu","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1sbsVambbAkLZsGVPUUt_oQ-wotKH7yjQ","https://lh3.googleusercontent.com/d/1Mz6VVNzKrdN9zU2UrYhWkd1xGue9v9gc","https://lh3.googleusercontent.com/d/1idktkMc7wvDF6n36j22gADEM4yCgvuLJ","https://lh3.googleusercontent.com/d/1ssmXLP6x_FSe5sISg76oxP9x2C7EGDQX","https://lh3.googleusercontent.com/d/1Z3UjzCMRCXASUv34n6CSqtnO3laJaxH_","https://lh3.googleusercontent.com/d/1I3Ikt_QMcpPPDTHxvyibeSr7zZaHhmJe","https://lh3.googleusercontent.com/d/1CaKqAp7RR84CDFymuKEHuslwEyRYFzoS"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969292378","parentId":"cat-1795704033320","name":"Un alfiler en la panza","featuredImg":"https://lh3.googleusercontent.com/d/1Xy2VYtG-WEKaSiZN4ld0GL0BZqKdHf2k","blocks":[{"id":"b-j9wqy5e","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Un alfiler en la panza</h2><blockquote>Pieza escénica presentada en 2026 en Oihoy. Creación e interpretación Saluminé.&nbsp;</blockquote><p>Sinopsis: GOLPE DE MANDÍBULA CAE EN UNA PECERA</p><p>SE TRADUCE AL RECIPIENTE Y</p><p>LOS UMBRALES SE TENSIONAN</p><p>HUELO HIERRO</p><p>COMO ASÍ  ACECHANTE SE ME PONE LA PIEL&nbsp;</p><p>COMO CAEN (NO)(MIS) PELOS, LAS UÑAS</p><p>DEL PECHO BROTAN ALAMBRES</p><p>SE VEN LOS PIES COMO DEAMBULAN</p><p>TODO ES VIENTO</p><p>COMO UNA BALSA DEJO VERTER LOS ÁCIDOS DE UN LADO AL OTRO</p><p><br></p>"},{"id":"b-wi4pfar","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1OPocaYP418ALkZDm-KrX1l6p37Kz_zPQ","https://lh3.googleusercontent.com/d/1W2sTqCf2tiVLE-pGAEt3BMBuSjO3J8Fq","https://lh3.googleusercontent.com/d/1asQSMnpFHV5kj22IqaXxlteDNUjbhX_d","https://lh3.googleusercontent.com/d/1y2LNmGRqNOkHilzJl4L4J-8dFp0wV-nU","https://lh3.googleusercontent.com/d/1S8ohfavOrMyl3YVXiEpVih8EEIp2VTMX","https://lh3.googleusercontent.com/d/1FM12g7T0hop43rBv0zdkQTGd5wVPvFdg","https://lh3.googleusercontent.com/d/1WlthdXFdyT1TPaqhYfKZmJGwTEmkcoqg","https://lh3.googleusercontent.com/d/1mkJDUL8FgW9RyzJHlmz7umtPaQRCWEUe","https://lh3.googleusercontent.com/d/1Xy2VYtG-WEKaSiZN4ld0GL0BZqKdHf2k"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969301150","parentId":"cat-1795704033320","name":"(Re) Comunicaciones","featuredImg":"","blocks":[{"id":"b-sf2o736","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>Re) Comunicaciones&nbsp;</h2><blockquote>Obra presentada en 2026 en Festival Nueva Ópera. Dirigida por Merlina Crawley Ruibal y Javier Rojas.</blockquote><div><br></div>"},{"id":"b-msvq6xf","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1RRG10iJKzKrap53rijvyOSMfTJE3oDZF","https://lh3.googleusercontent.com/d/10IOcJuiIpB2-q0f0PUmmQ_Rq9xjaqqki","https://lh3.googleusercontent.com/d/1hz5T8XmC3LYRocRWZ0TrVgujNMpuAhs8","https://lh3.googleusercontent.com/d/1yNBT0hSQyodaEkYGzPuJiRqW5JwrqzHI","https://lh3.googleusercontent.com/d/1LqYsC01A6QrOtd3zV7zp_GIyz-47iNmD","https://lh3.googleusercontent.com/d/1HHpYEIRgK9XChNY73DJ_AGxRKtsD4Qf1","https://lh3.googleusercontent.com/d/1zaxYo8v85wY5FzHeOoMIkkpAq9RtpqXE"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795969842819","parentId":"cat-1795704033320","name":"la carne de la tarde o la hora del té","featuredImg":"","blocks":[{"id":"b-ylxkl9s","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>la carne de la tarde o la hora del té&nbsp;</h2><blockquote>video autodirigido, 2026</blockquote><p>extremidad extremada exceso en riesgo regadera plastificada carne del pudor sudorosa emoción vuelta cuento cuentan los dedos veinte lunares blancos espaciados la pregunta por el hueso perdido por la maniobra temporal entorpecida por la caminata errante de esta mano guante titubeante de futuros imperfectos pendientes de la frágil tendencia arti fi cial a maquillar el presente. idea y dirección: #saluminé&nbsp;</p><p>co-participación con Revuelto Conjuntivo este video parte de un archivo colectivo</p>"},{"id":"b-wq7bzoi","type":"youtube","width":66,"mobileWidth":100,"align":"center","aspectRatio":"16 / 9","borderStyle":"image","borderWidth":5,"borderColor":"#ffffff","x":60,"y":60,"videoId":"7R2H7NeTDcg","caption":"","borderImageWidth":48,"borderImageSlice":"20%","borderImageRepeat":"stretch","borderImageUrl":"https://lh3.googleusercontent.com/d/1xpkc4C9BVXe9b5y8PpYm2XTmh-xwXxJi"}]},{"id":"cat-1795969951424","parentId":"cat-1795704033320","name":"sin titulo aparente","featuredImg":"","blocks":[{"id":"b-2af5cgu","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>sin titulo aparente</h2><blockquote>video autodirigido, 2026</blockquote><p>de la guarda dulce ángel compañía que la distancia con mi ami lo solucione la telepatia com-ponemos un texturizado conjuntivo, que ambas bien sabemos que tarde o temprano se convertirá en uno de esos recuerdos nostálgicos que una ve y dice “que ganas de estar ahí de nuevo” entonces nos lanzamos así como quien de clavado se tira a la pileta a componer una textura del recuerdo, sin saberlo, hacia y para nuestro futuro aparentemente distal. antes, meses antes, no tantos, junto any n1 inventariamos una receta del desdanzar, una cosa que no se sabe si es principio o final, un simple trailer o un precoz resumen. entre el tiempo y la acción que perdura dentro de él, nos dirigimos hacia un óvalo para hacer lo que creemos saber hacer, subvertir el tiempo compartido (de) con esxs otrxs, y quedarnos en el filo de la filosofía, cavar un pozo, para dejar ahí todos los relojes del mundo, para reaprender a contar hasta ocho, como les enseñan a las bailarinas. Caminamos cuadras y cuadras hasta atrevernos a arriesgar un número que es el que dispondrá la cantidad de palabras que se dirán en toda la conversación, la temática es la muerte, por que no hay tiempo corrompido ni textura del recuerdo sin memoria.</p>"},{"id":"b-0n81ax4","type":"youtube","width":66,"mobileWidth":100,"align":"center","aspectRatio":"16 / 9","borderStyle":"image","borderWidth":5,"borderColor":"#ffffff","x":60,"y":60,"videoId":"qVZRK25ogE8","caption":"","borderImageWidth":16,"borderImageSlice":"20%","borderImageRepeat":"round","borderImageUrl":"https://lh3.googleusercontent.com/d/1gYuzJf6wlC21-jeg3SNu026FBEBW6yjf","blendMode":"normal"}]},{"id":"cat-1795970026618","parentId":"cat-1795704033320","name":"armadura","featuredImg":"","blocks":[{"id":"b-kfkvw84","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","html":"<h2>armadura</h2><blockquote>2026, video autodirigido</blockquote><p>levante la alfombra y encontre un muñeco de madera y una planta empuño curiosa con fuerza placa de alto impacto revierte su forma delata el vacío o la espera tobogán en la frente desliza la ultima gotiiita me olvido de olvidarme el estado anímico del aire regodear en las memorias y sentir ..sentir es supervivencia video x pajaritö</p>"},{"id":"b-m8137bu","type":"youtube","width":66,"mobileWidth":100,"align":"center","aspectRatio":"16 / 9","borderStyle":"image","borderWidth":5,"borderColor":"#ffffff","x":60,"y":60,"videoId":"hj3SoXzktCQ","caption":"","borderImageWidth":16,"borderImageSlice":"30%","borderImageRepeat":"stretch","borderImageUrl":"https://lh3.googleusercontent.com/d/1zsgOrNcFkZaHF3F-34CtHZeAXpEspNG2"}]},{"id":"cat-1795970717990","parentId":"cat-1795966117365","name":"LA BESITO","featuredImg":"","blocks":[{"id":"b-o687h5l","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1En0D3AwdRw34BTYqnB2IMn8iGuIVuhbs","https://lh3.googleusercontent.com/d/123omPuqxZkkbY2GoR-fEBkHxMviTSUvY","https://lh3.googleusercontent.com/d/1CTNGACUgWKiRC1NE3otvk-qrUxVHLkMK","https://lh3.googleusercontent.com/d/10-vl0G9OF3iJImURQTFdtP5a5AbHQ4uV","https://lh3.googleusercontent.com/d/1HWjAQf_o9e5vGZZhL3e9ATS-wbGGvpk-","https://lh3.googleusercontent.com/d/1Mdut7MiM__DthiHmrWH6vVMBp8SWOyNo","https://lh3.googleusercontent.com/d/1ZpwxR_yxXmR_9irIz5c-MrSoMlJsVmqb","https://lh3.googleusercontent.com/d/1xYqIQSZkF0_-Kx817uuUzcvSFy9oEMXx","https://lh3.googleusercontent.com/d/1nKue2HCpzwriVST44GPIoD6qmnLsmm9B","https://lh3.googleusercontent.com/d/1nKPT_7Eq3qBx_VbmQ2cj6ajdMsbOhnvv","https://lh3.googleusercontent.com/d/1H3svmGNmfgCLAt47Sm_cVcxNDHPnBI6g","https://lh3.googleusercontent.com/d/1N-8mOCc9A9BSBFb5oNwKcxmP323pFhCu","https://lh3.googleusercontent.com/d/1HRUXn5KTcfafMtX4xWK5jn1afazBmu93","https://lh3.googleusercontent.com/d/1Pb096qxXz2I6Ppta5U5MG24EQGJDr601","https://lh3.googleusercontent.com/d/1QFLnY9t8ezyi8iyBkchk7Wio4hR-TylV","https://lh3.googleusercontent.com/d/1n9_IrwLySVVKjETWDQC9GB3NQWW1ifh_","https://lh3.googleusercontent.com/d/18HnOMVKghaPap_vrB5JNDgVN-VJIiaIa","https://lh3.googleusercontent.com/d/1hBxx5F40F5DhU7K8Jr9XZgVE5qmfO365","https://lh3.googleusercontent.com/d/14-NJ1kIpIQJKhzt10tAuSB0GfGTyUzy0","https://lh3.googleusercontent.com/d/14ojhy0aB68eeGGQvAADHnEdL_hdIMqTi","https://lh3.googleusercontent.com/d/1vKRJYL-AiRQ_kNw7yafnogrrCCsdIBwH","https://lh3.googleusercontent.com/d/15pLv96tBsiM_VU44KyTCGDFnq5sz0DJ7","https://lh3.googleusercontent.com/d/116n5njFThZ9sC7jkJM4Qd8v19ffPT27F","https://lh3.googleusercontent.com/d/18JqopnJExd-axs6k4bYJdL9F0YUmEmLE","https://lh3.googleusercontent.com/d/16SjfcNQRFpUoAbIa7gnHLygqsAJYKwir","https://lh3.googleusercontent.com/d/14LP5QvQ2ZioUq7LDQHcHVc1FVe6es3fM","https://lh3.googleusercontent.com/d/18xLpmDUixHRBLsWrFNh_A15KiLJ5oIKw","https://lh3.googleusercontent.com/d/1L26ZYBuRR5ityEh2KMuIqVoluijeN0_O","https://lh3.googleusercontent.com/d/1cKDjA5bsFIno-9mJetdsGw8CHKNR1E_E","https://lh3.googleusercontent.com/d/1xuqm2LnmJpGk2nR0KbYfwvBlQbBApHWH","https://lh3.googleusercontent.com/d/1-8R26ecpYT2pUh8uf7-OT1ETbsfFNXni","https://lh3.googleusercontent.com/d/1ZrVSFT5XCNrq-TuVHpIbrXilWXxAFG0n","https://lh3.googleusercontent.com/d/1Hw1BDJ3yIE0GmABYcZ2fZsyZc1zjcg0T","https://lh3.googleusercontent.com/d/1unTo6_0Wt0IxKRncfqHFd7vsDJkTqc5L","https://lh3.googleusercontent.com/d/10cAPRMKoMDt6zI1URMt0xKE9GwrmoJS6","https://lh3.googleusercontent.com/d/1IPRqwAHVUoJC7-nRjGO3_iXMrZMNm_S9","https://lh3.googleusercontent.com/d/1uhWlDArda-6edIDJi5ly_0JnGFlBcEB6","https://lh3.googleusercontent.com/d/1LTJHvKml9BKbjMMAZjXKVnNdRtKHwD2w","https://lh3.googleusercontent.com/d/1AFw8eLmx5tF5Wl0YbP7cQlk5gd7yJ4an","https://lh3.googleusercontent.com/d/1y-cjvmYjVU7wQ3Iz2s--Hh_cxv5hv2ue","https://lh3.googleusercontent.com/d/1SCKeGnSX-FUVbahxcxrPM_kj0UzX9UHf","https://lh3.googleusercontent.com/d/1zmXiUC8nnTjaUxy5eAGxQskseage-_Mj","https://lh3.googleusercontent.com/d/1OUlFpRtlzzmNodajhCKIS7g1CtrskMy3","https://lh3.googleusercontent.com/d/1uUZ91_rFBHF4JndGkQ3FBzVL0i3EEZk-","https://lh3.googleusercontent.com/d/1oQ77lpOGxj58j97HBA7PdkBc4YfIA3yf","https://lh3.googleusercontent.com/d/1iwAXYtWj-Wn_nLe1RL6cof0N8NiWww8-","https://lh3.googleusercontent.com/d/1QJGF_3eM6FPuDVtJAcvgKSNTErMgejFz","https://lh3.googleusercontent.com/d/1HHeUhVSOF0BwikPtGiXi3stI34IlRwoR","https://lh3.googleusercontent.com/d/18YyjFDDNDMSv6unXEMuSTYjVdO-2GZqg","https://lh3.googleusercontent.com/d/19SbwhLp2jFfPJiTXNj2hElT_sq12UGVM","https://lh3.googleusercontent.com/d/1hIPuQYcTqykNM6-A3SmvKFdEZVcd7h5h","https://lh3.googleusercontent.com/d/1_KxO0kppLPKcAyPwVrjtdgxFot4jmClg","https://lh3.googleusercontent.com/d/1Es-kHAyy57hGtWYgQaWHAB2c5j09w9p3","https://lh3.googleusercontent.com/d/1AM2UlZHgaya1vnD1hZk8Dh2DkpBXdJGG","https://lh3.googleusercontent.com/d/11Ve-hvoJQzn1fuY1UlD7T1-1FJFBUn4M","https://lh3.googleusercontent.com/d/1YLkF5OTQrID2DCQ9_l-1GNnMLtcIqC3p"],"hiddenMobileImages":[],"imageBlendModes":{},"borderImageWidth":36,"borderImageSlice":"20%","borderImageRepeat":"stretch","borderImageUrl":"https://lh3.googleusercontent.com/d/1Z7ntB7ix4GH8E9pYLEfDf_UXhZI47BvE"}]},{"id":"cat-1795970825976","parentId":"cat-1795966117365","name":"LIMIDO JOYAS","featuredImg":"","blocks":[{"id":"b-q839vlp","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1RBdqJ5oXc0Xjstm_lNwN-b7h86zB1JhQ","https://lh3.googleusercontent.com/d/1_ePbncnNrNDRpC88U7RPmxj_jONRcaxk","https://lh3.googleusercontent.com/d/17ey2Vh49jJgnWanFlIVZKfHACsiy__6f","https://lh3.googleusercontent.com/d/1Tbf-DRnOXrxHLk6qBVsCG3cRiLSbo0PG","https://lh3.googleusercontent.com/d/1co7l5xM-aSuW5Tfh4KtzD5NW5PU3n7DH","https://lh3.googleusercontent.com/d/1Sevq-EQPvd_y2UMsFKa3OcQQCElQCHa5","https://lh3.googleusercontent.com/d/1lSKlB35ybUfyFhqUQR4_7kaGSibHQXT6","https://lh3.googleusercontent.com/d/1ef62YF19jGYZpqKSAfUYJdhnWG4EZi_z","https://lh3.googleusercontent.com/d/17K1HroE1HHdBDdv5_Rjd9EqVl4FCBPBh","https://lh3.googleusercontent.com/d/1I_2T8qpiKXqoOciTMWNDTXElasiKl6Ir","https://lh3.googleusercontent.com/d/1Bd8kdAwl5hNebl_NDlnIieLOeTFHPltw","https://lh3.googleusercontent.com/d/1XgoOOkXm2kvXym0fipXSGSvj4uXMVDDN","https://lh3.googleusercontent.com/d/1RG20vYAXAwFzX_OdGdtYMb9ggT5ufg42","https://lh3.googleusercontent.com/d/1gjMnC8EXs2u_CTNXaUZCbK8iLlJFqxIy","https://lh3.googleusercontent.com/d/1S-vFVGCJ_I3B9GG3jDKjv2zDe4U3FpeG","https://lh3.googleusercontent.com/d/1BV6nwBdu8V0wm6rzoTIukvDysZShDG3o","https://lh3.googleusercontent.com/d/12-W85vJzx_PvP6rZH61XXuAtqbEOX3sn","https://lh3.googleusercontent.com/d/1RRXhkzAEhobbkYc5Co0d7jHZP0LMqaGF"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795970962518","parentId":"cat-1795966045911","name":"Autoretratos","featuredImg":"","blocks":[{"id":"b-0xz0awx","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":3,"mobileCols":1,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1r_4zvcNgDCgWHDvnKqVbHPWkzp9L54Wz","https://lh3.googleusercontent.com/d/13k3-x3LSyLWiAeVStQY50ffPiL0G8k03","https://lh3.googleusercontent.com/d/1O6hFD8cgnW81OR0SuB16D9PZjEa97ThI","https://lh3.googleusercontent.com/d/1CwCYk0YokpUm_jK1t3Mp0zs2INWU4n2k","https://lh3.googleusercontent.com/d/163MKwysfApMwDsQLM76YU6bfvSMe6sIY","https://lh3.googleusercontent.com/d/1WzKtfAXCPg-ul-z-rlnHn2DPfE1pnoaB"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795970998428","parentId":"cat-1795966045911","name":"Dibujos","featuredImg":"","blocks":[{"id":"b-f8j14av","type":"text","width":100,"mobileWidth":100,"align":"flow","borderStyle":"dashed","borderWidth":1,"borderColor":"#000000","html":"<a href=\"https://www.instagram.com/enamoradizadelmuro/\">https://www.instagram.com/enamoradizadelmuro/</a>"},{"id":"b-sqsd8qb","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":2,"mobileCols":3,"borderStyle":"none","borderWidth":1,"borderColor":"#ffffff","images":["https://lh3.googleusercontent.com/d/1dpTRSxPIEUpZnCxqOkQ5MF47c7YnDAZX","https://lh3.googleusercontent.com/d/1aZfIM9lupzCOsjOKmFkE67gAzOoBWHaR","https://lh3.googleusercontent.com/d/1cXwxiB6FFXkIkwBaKFmr723wt6IGcyZF","https://lh3.googleusercontent.com/d/1zsgOrNcFkZaHF3F-34CtHZeAXpEspNG2","https://lh3.googleusercontent.com/d/1qSQZfZHQoEDm66s8mHzea5InX86Tyv9Z","https://lh3.googleusercontent.com/d/1aUJ9TdaCKw-knYLWU1Thheom-Q4A-Tpc","https://lh3.googleusercontent.com/d/1Sxp9WTId4S_GTIrXjKMoOHtvlPXXr541","https://lh3.googleusercontent.com/d/1lJ3IduM9f6_Cyd_cBfZaYV7ZIwmUnevX","https://lh3.googleusercontent.com/d/1ue1l2gFeFZN8CNZAfhk7TrVPcW6nUdqw","https://lh3.googleusercontent.com/d/18F5oDgyrtcQAVyEL7bRtN4j0bTr73e7l","https://lh3.googleusercontent.com/d/1dhtWyYOfxHYltGvyPFBv2S5CMakEzJ90","https://lh3.googleusercontent.com/d/19P0yGxow59AKYZphUtE42YEpr0LP1Ora","https://lh3.googleusercontent.com/d/1dWooI_ccmm6xoImqyE9g-T9g5P8JnCxH","https://lh3.googleusercontent.com/d/1FrFw9FWmQW8vCEtAUCzclTcowClp86lk","https://lh3.googleusercontent.com/d/1Jkkosi01isMlO_B5oJ3fU8L_-NNLwNSK","https://lh3.googleusercontent.com/d/1RYy5EWFTFNOpS4NrGxMd0l31ZmQ6CCtQ","https://lh3.googleusercontent.com/d/1ZX3x3TniS4n_5lPr_kgsn2aK6xS9T3XH","https://lh3.googleusercontent.com/d/1uArYRf2Xhfx40ZPrpUIfd9Ji2bUgADna","https://lh3.googleusercontent.com/d/1Bs-TeKz4cWlT7VojQDYS3MQNCPolkVqC","https://lh3.googleusercontent.com/d/1XokCpBjqx2VnpycgHhpdAS9nmaWaCezc"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1795966073335","name":"MODELO DE MODA","featuredImg":"","featuredImages":[],"blocks":[]},{"id":"cat-1796050779821","parentId":"cat-1795966073335","name":"Desfiles","featuredImg":"","blocks":[{"id":"b-ikmn37m","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":3,"mobileCols":2,"borderStyle":"dashed","borderWidth":1,"borderColor":"#363636","images":["https://lh3.googleusercontent.com/d/1-zkkoGKZ96m9v61obpr2O22rEiVnG49R","https://lh3.googleusercontent.com/d/1Ch-_adw47Vfpl4cu_wInREdlI5eU80_j","https://lh3.googleusercontent.com/d/1URJGa2eTQJtWZrAwwn83OFpXPoOxG9ZZ","https://lh3.googleusercontent.com/d/1vMA6PzmcAAzhH37EEzisZXTIoVXTRTHB","https://lh3.googleusercontent.com/d/1OxVjrqnn_zoLxHy6Xd0uhYw2QAhJil7L"],"hiddenMobileImages":[],"imageBlendModes":{}}]},{"id":"cat-1796050785362","parentId":"cat-1795966073335","name":"Producciones","featuredImg":"","blocks":[{"id":"b-em2tsnr","type":"grid","width":100,"mobileWidth":100,"align":"flow","cols":3,"mobileCols":2,"borderStyle":"none","borderWidth":1,"borderColor":"#363636","images":["https://lh3.googleusercontent.com/d/11vqcR9uzPT7ygdpYuaeYsdh2JFbCF1Ti","https://lh3.googleusercontent.com/d/1BtqSPiHu33NpHfrQ36IdXOPQa9auT7vP","https://lh3.googleusercontent.com/d/1BrFrPUguiAa-CqvMXrFBY4E77ayPOw7J","https://lh3.googleusercontent.com/d/1gLg3SXVg49H4yIz83rWR_Z-WRimZMWp8","https://lh3.googleusercontent.com/d/1mTue00Dr6bImuB3_xbm29oqY1QPsyflH","https://lh3.googleusercontent.com/d/1Nju-Vld2JuGB1xuDHyzo5qzsRMlnl1vI","https://lh3.googleusercontent.com/d/1gIiZAVsCRX8iJND-ngWVBrgZD27jDNAi","https://lh3.googleusercontent.com/d/1QGkgI7I0xtGRcDpCXRQFwVf5ou8azXHa","https://lh3.googleusercontent.com/d/1n4YUgGyC8ycV2Rse1H1_p59_LwSVSVQb","https://lh3.googleusercontent.com/d/1gKQXw3FDHKxyg9uC6BMgFbsKR06YWm2z","https://lh3.googleusercontent.com/d/1h0O2-rRgIQJpD2uzW8zLt6TbRPfP9cEy","https://lh3.googleusercontent.com/d/1obBGn2vV0K84g5jAaRJ80mbaEEcsJjwW","https://lh3.googleusercontent.com/d/1Hv4WHYeU8XfRrqNPAydI2W9W9LaUkucH","https://lh3.googleusercontent.com/d/1Djy6lzepQVhVg5SEI1JwlDVm8v7vJJ0m","https://lh3.googleusercontent.com/d/1J3T412WB4Ys2_H6sj2Es-XFlAKou7h-9","https://lh3.googleusercontent.com/d/1j8KyUTVd9Cqt-r7TXiWd8I2fUPLFdlHj","https://lh3.googleusercontent.com/d/1qdt39MNPsjwye_q7xdQ4692OfI6171Eo","https://lh3.googleusercontent.com/d/1ctF4T_PuYNI086vw2AegF_rDnSdyz2N1","https://lh3.googleusercontent.com/d/1m5SPL1Fyf75LVusQHs6D8KX1a3t7rFAO","https://lh3.googleusercontent.com/d/1mp3eXhb0iHLqKmD8EtS6iXkAHYZ2mNTE","https://lh3.googleusercontent.com/d/1HWMVIpXavMkQ94YDTdNXx6U8RXVdKNiN","https://lh3.googleusercontent.com/d/1S2Sx4VlnupY66wy92tAZtmD9L8UWicMo","https://lh3.googleusercontent.com/d/1rygwk3HyLtLzw9Bzebx0ss_AMeUA_ZLo","https://lh3.googleusercontent.com/d/1yY-bUYMSnI2X6bJXvC9avHvIXZ7ASd4L","https://lh3.googleusercontent.com/d/1wRsAfcvPiaQSL3XTXYbs08hiyJlgzsDy","https://lh3.googleusercontent.com/d/1EKz_2m_FusV7GJMaSgDQUp8fC02TbqlW","https://lh3.googleusercontent.com/d/1f58kOjGdEUW7lXCm7zO9FYP2reoj0aw2","https://lh3.googleusercontent.com/d/1lykcXKVHdew_wL9w0eYMklPZLTVu8hXP","https://lh3.googleusercontent.com/d/1GI2R8w6ai-blQvjXn20Kkb0IL1M0NiVj","https://lh3.googleusercontent.com/d/1BrpfQcXSVjl37CKnSdAINWI9kkN9RFrQ"],"hiddenMobileImages":[],"imageBlendModes":{}}]}]};
+    let activeSectionId = "home";
+    let openCategoryId = null;
+    let lbGallery = [];
+    let lbIndex = 0;
+    let touchStartX = 0;
+
+    const categoryListEl = document.getElementById("categoryList");
+    const blocksContainerEl = document.getElementById("blocksContainer");
+    const featuredImgEl = document.getElementById("featuredImg");
+    const homeBtn = document.getElementById("homeBtn");
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxImgEl = document.getElementById("lightboxImg");
+    const lightboxCaptionEl = document.getElementById("lightboxCaption");
+    const lightboxCounterEl = document.getElementById("lightboxCounter");
+    const lightboxPrevEl = document.getElementById("lightboxPrev");
+    const lightboxNextEl = document.getElementById("lightboxNext");
+
+    function getFallbackDriveUrl(url) {
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1600" : url;
+    }
+    function openLb(imgs, idx, cap) {
+      lbGallery = imgs;
+      lbIndex = idx;
+      updateLb(cap);
+      lightboxEl.classList.add("open");
+    }
+    function updateLb(cap) {
+      const src = lbGallery[lbIndex];
+      lightboxImgEl.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+      lightboxImgEl.src = src;
+      lightboxCaptionEl.textContent = cap || "";
+      if (lbGallery.length > 1) {
+        lightboxPrevEl.style.display = "block";
+        lightboxNextEl.style.display = "block";
+        lightboxCounterEl.style.display = "block";
+        lightboxCounterEl.textContent = (lbIndex + 1) + " / " + lbGallery.length;
+      } else {
+        lightboxPrevEl.style.display = "none";
+        lightboxNextEl.style.display = "none";
+        lightboxCounterEl.style.display = "none";
+      }
+    }
+    function stepLb(d) {
+      if (lbGallery.length <= 1) return;
+      lbIndex = (lbIndex + d + lbGallery.length) % lbGallery.length;
+      updateLb("");
+    }
+    lightboxPrevEl.addEventListener("click", e => { e.stopPropagation(); stepLb(-1); });
+    lightboxNextEl.addEventListener("click", e => { e.stopPropagation(); stepLb(1); });
+    lightboxEl.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    lightboxEl.addEventListener("touchend", e => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 40) stepLb(diff > 0 ? 1 : -1);
+    }, { passive: true });
+
+    function getSectionPreviewImage(sec) {
+      if (sec.featuredImg) return sec.featuredImg;
+      const imgB = sec.blocks.find(b => b.type === "image" && b.src);
+      if (imgB) return imgB.src;
+      const gridB = sec.blocks.find(b => b.type === "grid" && b.images && b.images.length);
+      if (gridB) return gridB.images[0];
+      const vidB = sec.blocks.find(b => b.type === "youtube" && b.videoId);
+      if (vidB) return "https://img.youtube.com/vi/" + vidB.videoId + "/hqdefault.jpg";
+      return DATA.home.featuredImg || "";
+    }
+    function setFeatured(src) {
+      if (!src) return;
+      featuredImgEl.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+      featuredImgEl.src = src;
+    }
+    function applyBorder(el, b) {
+      const st = b.borderStyle !== undefined ? b.borderStyle : "dashed";
+      if (st === "image" && b.borderImageUrl) {
+        const imgW = b.borderImageWidth || 20;
+        const imgSlice = b.borderImageSlice || "30%";
+        const imgRepeat = b.borderImageRepeat || "round";
+        el.style.setProperty("--b-img-w", imgW + "px");
+        el.style.borderImage = "none";
+        el.style.border = imgW + "px solid transparent";
+        el.style.borderImageSource = 'url("' + b.borderImageUrl + '")';
+        el.style.borderImageSlice = String(imgSlice);
+        el.style.borderImageWidth = imgW + "px";
+        el.style.borderImageRepeat = imgRepeat;
+        el.style.borderImageOutset = "0px";
+      } else if (st === "image") {
+        const imgW = b.borderImageWidth || 20;
+        el.style.borderImage = "none";
+        el.style.border = imgW + "px dashed " + (b.borderColor || "#111111");
+      } else if (st === "none") {
+        el.style.borderImage = "none";
+        el.style.border = "none";
+      } else {
+        el.style.borderImage = "none";
+        el.style.border = (b.borderWidth || 1) + "px " + st + " " + (b.borderColor || "#111111");
+      }
+      el.style.borderRadius = b.borderRadius || "0px";
+      el.style.mixBlendMode = b.blendMode || "normal";
+    }
+    function render() {
+      categoryListEl.innerHTML = "";
+      const topCats = DATA.categories.filter(c => !c.parentId);
+      topCats.forEach(cat => {
+        const subCats = DATA.categories.filter(c => c.parentId === cat.id);
+        const hasActiveChild = subCats.some(sc => sc.id === activeSectionId);
+        const isOpen = openCategoryId === cat.id;
+        const groupLi = document.createElement("li");
+        groupLi.className = "cat-nav-group" + (hasActiveChild ? " has-active-child" : "") + (isOpen ? " open" : "");
+
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "category-item" + (activeSectionId === cat.id ? " active" : "");
+        rowDiv.textContent = cat.name + (subCats.length > 0 ? (isOpen ? " ▴" : " ▾") : "");
+        rowDiv.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(cat)));
+        rowDiv.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (subCats.length > 0) {
+            openCategoryId = (openCategoryId === cat.id) ? null : cat.id;
+            render();
+          } else {
+            openCategoryId = null;
+            activeSectionId = cat.id;
+            render();
+          }
+        });
+        groupLi.appendChild(rowDiv);
+
+        if (subCats.length > 0) {
+          const dropDiv = document.createElement("div");
+          dropDiv.className = "subcat-dropdown";
+          subCats.forEach(sc => {
+            const scDiv = document.createElement("div");
+            scDiv.className = "subcat-item" + (activeSectionId === sc.id ? " active" : "");
+            scDiv.textContent = "↳ " + sc.name;
+            scDiv.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(sc)));
+            scDiv.addEventListener("click", e => { e.stopPropagation(); openCategoryId = null; activeSectionId = sc.id; render(); });
+            dropDiv.appendChild(scDiv);
+          });
+          groupLi.appendChild(dropDiv);
+        }
+
+        categoryListEl.appendChild(groupLi);
+      });
+      homeBtn.className = "site-title" + (activeSectionId === "home" ? " active" : "");
+      const sec = activeSectionId === "home" ? DATA.home : DATA.categories.find(c => c.id === activeSectionId);
+      if (!sec) return;
+      setFeatured(getSectionPreviewImage(sec));
+      blocksContainerEl.innerHTML = "";
+      sec.blocks.forEach(b => {
+        const w = b.width || 100;
+        const mw = b.mobileWidth !== undefined ? b.mobileWidth : 100;
+        const align = b.align || "flow";
+        const bEl = document.createElement("div");
+        bEl.className = "block-item align-" + align + (b.hideMobile ? " mobile-hidden" : "");
+        bEl.style.setProperty("--mob-w", mw + "%");
+        bEl.style.setProperty("--mob-flow-w", mw >= 98 ? "100%" : "calc(" + mw + "% - 6px)");
+
+        const bIn = document.createElement("div");
+        bIn.className = "block-inner";
+        if (align === "sticker") {
+          bEl.style.width = w + "%";
+          bEl.style.left = (b.x || 40) + "px";
+          bEl.style.top = (b.y || 40) + "px";
+        } else if (align === "flow") {
+          bEl.style.width = w >= 98 ? "100%" : "calc(" + w + "% - 8px)";
+        } else {
+          bIn.style.width = w + "%";
+        }
+        if (b.type === "text") {
+          const d = document.createElement("div");
+          d.className = "text-block-content";
+          d.innerHTML = b.html || "";
+          applyBorder(d, b);
+          bIn.appendChild(d);
+        } else if (b.type === "spacer") {
+          const sp = document.createElement("div");
+          sp.className = "spacer-block-inner";
+          sp.style.height = (b.height || 30) + "px";
+          const ln = document.createElement("div");
+          ln.className = "spacer-line";
+          const st = b.borderStyle !== undefined ? b.borderStyle : "dashed";
+          ln.style.borderTop = st === "none" ? "none" : (b.borderWidth || 1) + "px " + st + " " + (b.borderColor || "#111111");
+          sp.appendChild(ln);
+          bIn.appendChild(sp);
+        } else if (b.type === "image") {
+          const fig = document.createElement("div");
+          fig.className = "image-block-figure";
+          const img = document.createElement("img");
+          img.src = b.src;
+          img.loading = "lazy";
+          applyBorder(img, b);
+          img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(b.src); };
+          img.addEventListener("click", () => openLb([b.src], 0, b.caption || ""));
+          fig.appendChild(img);
+          if (b.caption) {
+            const c = document.createElement("div");
+            c.className = "image-caption";
+            c.textContent = b.caption;
+            fig.appendChild(c);
+          }
+          bIn.appendChild(fig);
+        } else if (b.type === "youtube") {
+          const vw = document.createElement("div");
+          vw.className = "video-block-wrapper";
+          vw.style.aspectRatio = b.aspectRatio || "16 / 9";
+          applyBorder(vw, b);
+          const ifr = document.createElement("iframe");
+          ifr.src = "https://www.youtube.com/embed/" + b.videoId + "?rel=0&playsinline=1";
+          ifr.referrerPolicy = "strict-origin-when-cross-origin";
+          ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          ifr.allowFullscreen = true;
+          vw.appendChild(ifr);
+          bIn.appendChild(vw);
+          if (b.caption) {
+            const c = document.createElement("div");
+            c.className = "image-caption";
+            c.textContent = b.caption;
+            bIn.appendChild(c);
+          }
+        } else if (b.type === "columns") {
+          const cg = document.createElement("div");
+          cg.className = "columns-block-grid";
+          cg.style.gridTemplateColumns = b.template || "1fr 1fr 1fr";
+          cg.style.gap = (b.gap || 12) + "px";
+          applyBorder(cg, b);
+          const colCount = (b.template || "1fr 1fr 1fr").split(" ").length;
+          (b.columns || []).slice(0, colCount).forEach(col => {
+            const cell = document.createElement("div");
+            cell.className = "column-cell";
+            if (col.useBg && col.bgColor) cell.style.background = col.bgColor;
+            applyBorder(cell, col);
+            (col.blocks || []).forEach(sub => {
+              if (sub.type === "image") {
+                const fig = document.createElement("div"); fig.className = "image-block-figure";
+                const img = document.createElement("img"); img.src = sub.src; img.loading = "lazy"; applyBorder(img, sub);
+                img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(sub.src); };
+                img.addEventListener("click", () => openLb([sub.src], 0, sub.caption || ""));
+                fig.appendChild(img); cell.appendChild(fig);
+              } else if (sub.type === "text") {
+                const d = document.createElement("div"); d.className = "text-block-content"; d.innerHTML = sub.html || ""; applyBorder(d, sub); cell.appendChild(d);
+              } else if (sub.type === "button") {
+                const btn = document.createElement(sub.actionType === "url" ? "a" : "button");
+                btn.className = "custom-action-btn"; applyBorder(btn, sub);
+                if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                if (sub.textColor) btn.style.color = sub.textColor;
+                btn.textContent = sub.label || "botón";
+                if (sub.actionType === "url") { btn.href = sub.target || "#"; btn.target = "_blank"; btn.rel = "noopener"; }
+                else { btn.type = "button"; btn.addEventListener("click", () => { if (sub.target && (sub.target === "home" || DATA.categories.some(c => c.id === sub.target))) { activeSectionId = sub.target; render(); } }); }
+                cell.appendChild(btn);
+              } else if (sub.type === "buttonList") {
+                const wrap = document.createElement("div"); wrap.className = "btn-list-wrap";
+                (sub.items || []).forEach(it => {
+                  const entry = document.createElement("div"); entry.className = "btn-list-entry";
+                  const isUrl = it.actionType === "url";
+                  const btn = document.createElement(isUrl ? "a" : "button");
+                  btn.className = "btn-list-item-btn"; applyBorder(btn, sub);
+                  if (sub.useCustomBg && sub.bgColor) btn.style.background = sub.bgColor;
+                  if (sub.textColor) btn.style.color = sub.textColor;
+                  btn.innerHTML = (it.bullet || sub.bullet || "") + (it.html || it.label || "ítem");
+                  if (isUrl) { btn.href = it.target || "#"; btn.target = "_blank"; btn.rel = "noopener"; }
+                  else { btn.type = "button"; btn.addEventListener("click", () => { if (it.target && (it.target === "home" || DATA.categories.some(c => c.id === it.target))) { activeSectionId = it.target; render(); } }); }
+                  entry.appendChild(btn);
+                  if (it.subHtml || it.subtext) { const sd = document.createElement("div"); sd.className = "btn-list-subtext"; sd.innerHTML = it.subHtml || it.subtext; entry.appendChild(sd); }
+                  wrap.appendChild(entry);
+                });
+                cell.appendChild(wrap);
+              }
+            });
+            cg.appendChild(cell);
+          });
+          bIn.appendChild(cg);
+        } else if (b.type === "grid") {
+          const gc = document.createElement("div");
+          gc.className = "grid-block-masonry";
+          gc.style.columnCount = b.cols || 3;
+          gc.style.setProperty("--mob-cols", b.mobileCols || 2);
+          const hiddenMob = b.hiddenMobileImages || [];
+          const imgBlends = b.imageBlendModes || {};
+          const isMobScreen = window.innerWidth <= 900;
+          const visibleImgs = isMobScreen ? (b.images || []).filter(u => !hiddenMob.includes(u)) : (b.images || []);
+          (b.images || []).forEach((src, i) => {
+            const sub = document.createElement("div");
+            sub.className = "grid-sub-item" + (hiddenMob.includes(src) ? " mobile-hidden" : "");
+            const img = document.createElement("img");
+            img.src = src;
+            img.loading = "lazy";
+            applyBorder(img, b);
+            if (imgBlends[src]) img.style.mixBlendMode = imgBlends[src];
+            img.onerror = function() { this.onerror = null; this.src = getFallbackDriveUrl(src); };
+            img.addEventListener("click", () => {
+              const idx = visibleImgs.indexOf(src);
+              openLb(visibleImgs, idx >= 0 ? idx : 0, "");
+            });
+            sub.appendChild(img);
+            gc.appendChild(sub);
+          });
+          bIn.appendChild(gc);
+        }
+        bEl.appendChild(bIn);
+        blocksContainerEl.appendChild(bEl);
+      });
+    }
+    homeBtn.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(DATA.home)));
+    homeBtn.addEventListener("click", () => { openCategoryId = null; activeSectionId = "home"; render(); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".cat-nav-group") && openCategoryId) { openCategoryId = null; render(); } });
+    document.getElementById("lightboxClose").addEventListener("click", () => lightboxEl.classList.remove("open"));
+    lightboxEl.addEventListener("click", e => { if (e.target === lightboxEl) lightboxEl.classList.remove("open"); });
+    document.addEventListener("keydown", e => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") lightboxEl.classList.remove("open");
+      if (e.key === "ArrowLeft") stepLb(-1);
+      if (e.key === "ArrowRight") stepLb(1);
+    });
+    render();
+
+    </script>
+</body>
+</html>
