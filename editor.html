@@ -127,11 +127,13 @@
       gap: 4px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
-    .cat-nav-group.open .subcat-dropdown,
-    .cat-nav-group.has-active-child .subcat-dropdown,
-    .editor-active .cat-nav-group .subcat-dropdown {
-      display: flex;
-    }
+  .cat-nav-group.open .subcat-dropdown,
+.editor-active .cat-nav-group .subcat-dropdown {
+  display: flex;
+}
+.cat-nav-group.has-active-child > .category-item {
+  color: var(--accent-color);
+}
     .editor-active .cat-nav-group .subcat-dropdown {
       position: static;
       box-shadow: none;
@@ -2182,7 +2184,7 @@
         const subCats = portfolioData.categories.filter(c => c.parentId === cat.id);
         const hasActiveChild = subCats.some(sc => sc.id === activeSectionId);
 
-        const isOpen = openCategoryId === cat.id || hasActiveChild;
+       const isOpen = openCategoryId === cat.id;
         const groupLi = document.createElement("li");
         groupLi.className = "cat-nav-group" + (hasActiveChild ? " has-active-child" : "") + (isOpen ? " open" : "");
 
@@ -2387,10 +2389,12 @@
               if (preview) setFeaturedImage(preview);
             });
 
-            scDiv.addEventListener("click", (e) => {
-              e.stopPropagation();
-              activeSectionId = sc.id;
-              updateView();
+           scDiv.addEventListener("click", (e) => {
+  e.stopPropagation();
+  openCategoryId = null;
+  activeSectionId = sc.id;
+  updateView();
+});
             });
 
             dropDiv.appendChild(scDiv);
@@ -4119,56 +4123,13 @@
     .category-item { cursor: pointer; padding: 2px 6px; user-select: none; }
     .site-title:hover, .category-item:hover { color: var(--accent-color); }
 
-    .cat-nav-group {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-    }
-    .subcat-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 170px;
-      background: var(--bg-color);
-      border: 1px dashed var(--border-color);
-      padding: 6px;
-      z-index: 40;
-      flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-    }
-    .cat-nav-group.open .subcat-dropdown,
-    .cat-nav-group.has-active-child .subcat-dropdown {
-      display: flex;
-    }
-    .editor-active .cat-nav-group .subcat-dropdown {
-      position: static;
-      box-shadow: none;
-      margin-top: 4px;
-      margin-left: 10px;
-      padding: 4px;
-    }
-    .subcat-item {
-      cursor: pointer;
-      padding: 2px 6px;
-      font-size: 12px;
-      user-select: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .subcat-item:hover {
-      color: var(--accent-color);
-    }
-    .subcat-item.active {
-      color: var(--accent-color);
-      text-decoration: underline;
-      text-decoration-style: wavy;
-      font-weight: bold;
-    }
+ .cat-nav-group { position: relative; display: inline-flex; flex-direction: column; }
+.subcat-dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 6px; z-index: 40; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+.cat-nav-group.open .subcat-dropdown { display: flex; }
+.cat-nav-group.has-active-child > .category-item { color: var(--accent-color); }
+.subcat-item { cursor: pointer; padding: 2px 6px; font-size: 12px; user-select: none; white-space: nowrap; }
+.subcat-item:hover { color: var(--accent-color); }
+.subcat-item.active { color: var(--accent-color); text-decoration: underline; text-decoration-style: wavy; font-weight: bold; }
 
     .cat-nav-group { position: relative; display: inline-flex; flex-direction: column; }
     .subcat-dropdown { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; background: var(--bg-color); border: 1px dashed var(--border-color); padding: 6px; z-index: 40; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
@@ -4370,7 +4331,7 @@
       topCats.forEach(cat => {
         const subCats = DATA.categories.filter(c => c.parentId === cat.id);
         const hasActiveChild = subCats.some(sc => sc.id === activeSectionId);
-        const isOpen = openCategoryId === cat.id || hasActiveChild;
+       const isOpen = openCategoryId === cat.id;
         const groupLi = document.createElement("li");
         groupLi.className = "cat-nav-group" + (hasActiveChild ? " has-active-child" : "") + (isOpen ? " open" : "");
 
@@ -4399,7 +4360,7 @@
             scDiv.className = "subcat-item" + (activeSectionId === sc.id ? " active" : "");
             scDiv.textContent = "↳ " + sc.name;
             scDiv.addEventListener("mouseenter", () => setFeatured(getSectionPreviewImage(sc)));
-            scDiv.addEventListener("click", e => { e.stopPropagation(); activeSectionId = sc.id; render(); });
+           scDiv.addEventListener("click", e => { e.stopPropagation(); openCategoryId = null; activeSectionId = sc.id; render(); });
             dropDiv.appendChild(scDiv);
           });
           groupLi.appendChild(dropDiv);
